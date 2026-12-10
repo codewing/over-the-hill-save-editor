@@ -80,9 +80,7 @@ from the terrain: a raster base (heightmap hillshade, vegetation from tree densi
 terrain paint layers) plus vector layers in `maps/<Map>.vec.json` that the app draws as paths, so
 they stay crisp at any zoom: contour lines every 10 m / 50 m (traced with contourpy) and track
 centrelines (road paint layers, thinned and traced, see `tools/vectors.py`).
-Unlockable icons are cut from the game's DXT5 sprite atlases (the same icons the mechanic's shop
-shows) into `maps/icons.tex` (see `tools/icons.py`).
-Needs Python 3.10+, numpy, scipy and contourpy (comes with matplotlib); Pillow is optional (needed for the item icons and small map images). Images are stored as `.tex` files (see `tools/texture.py`): map images as packed WebP, the icon sheet as a gzipped BC3 block-compressed texture decoded by the WebAssembly core. Map bounds are taken from the terrain tiles; the 512×512 fog grid spans the same area.
+Needs Python 3.10+, numpy, scipy and contourpy (comes with matplotlib); Pillow is optional (needed for the small map images). Images are stored as `.tex` files (see `tools/texture.py`): map images as packed WebP (gzipped BC1/BC3 block-compressed textures are supported too and decoded by the WebAssembly core). Map bounds are taken from the terrain tiles; the 512×512 fog grid spans the same area.
 
 ## File formats (as far as this tool needs them)
 
@@ -93,3 +91,8 @@ Needs Python 3.10+, numpy, scipy and contourpy (comes with matplotlib); Pillow i
   (lowest world Z), column 0 the west edge; one cell is 4000 m / 512 ≈ 7.8 m.
 
 This is an unofficial fan tool, not affiliated with Funselektor.
+
+## Credits
+
+Item icons are [Lucide](https://lucide.dev) icons, ISC license
+(see [`web/public/licenses/lucide.txt`](web/public/licenses/lucide.txt)); which icon an item gets is decided in `web/src/icons.ts`.

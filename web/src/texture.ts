@@ -44,10 +44,3 @@ export async function loadTexture(url: string): Promise<HTMLCanvasElement> {
   canvas.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(rgba), width, height), 0, 0);
   return canvas;
 }
-
-/** A blob URL for a canvas, e.g. to use it as a CSS mask. */
-export function canvasUrl(canvas: HTMLCanvasElement): Promise<string> {
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(URL.createObjectURL(b)) : reject(new Error('toBlob failed')))),
-  );
-}

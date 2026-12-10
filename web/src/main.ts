@@ -1,8 +1,9 @@
 import './style.css';
 import init, { applyPlan, blankFog, decodeFog, encodeFog, fogToRgba, stampFog, summarizeSave, Zip } from './pkg/otu_core.js';
-import { buildVectorPaths, IconSheet, MapView, type Marker } from './mapview';
+import { iconElement, GROUP_ICONS } from './icons';
+import { buildVectorPaths, MapView, type Marker } from './mapview';
 import { GROUPS } from './rewards';
-import { canvasUrl, loadTexture } from './texture';
+import { loadTexture } from './texture';
 import { canWriteFolders, download, fromFileList, pickFolder, writeToFolder, type LoadedSave } from './saveio';
 import { CATEGORY_LABELS, type Area, type Category, type MapsData, type Plan, type Progress, type SaveSummary, type VectorData } from './types';
 
@@ -482,17 +483,6 @@ async function main() {
     hideCollected: false,
   };
   view = new MapView($('map') as HTMLCanvasElement, $('tooltip'));
-  if (data.icons) {
-    const info = data.icons;
-    loadImage(info.file)
-      .then(async (img) => {
-        view.icons = new IconSheet(info, img, await canvasUrl(img));
-        view.draw();
-      })
-      .catch(() => {
-        /* keep the emoji fallback */
-      });
-  }
   view.onClick = (m) => {
     S.progress.set(m.itemId, ((prog(m.itemId) + 1) % 3) as Progress);
     refresh();
@@ -563,7 +553,7 @@ async function main() {
     const sw = document.createElement('i');
     sw.className = 'tile';
     sw.style.borderColor = g.color;
-    sw.textContent = g.icon;
+    sw.append(iconElement(GROUP_ICONS[g.id] ?? GROUP_ICONS.other, 14));
     row.append(sw, document.createTextNode(` ${g.label}`));
     legend.append(row);
   }

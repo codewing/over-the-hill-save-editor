@@ -16,13 +16,12 @@ sys.path.insert(0, os.path.dirname(__file__))
 from sf import SF  # noqa: E402
 from unitybundle import Bundle  # noqa: E402
 import vectors  # noqa: E402
-import icons  # noqa: E402
 import texture  # noqa: E402
 
 IMG = 2048  # map image size in pixels
 REGIONS = {'R1': 'Canada', 'R2': 'Algeria'}
 WITH_IMAGES = True
-try:  # Pillow is optional: needed for the item icons and the small (WebP-packed) map images
+try:  # Pillow is optional: needed for the small (WebP-packed) map images
     import PIL  # noqa: F401
     HAVE_PIL = True
 except ImportError:
@@ -82,14 +81,6 @@ class Files:
                 return None
         return self.cache[key]
 
-    def read_stream(self, path, offset, size):
-        """Bytes of streamed data, e.g. texture pixels in a .resS node."""
-        key = path.split('/')[-1]
-        for b in self.bundles:
-            if any(n[2] == key for n in b.nodes):
-                return b.read_range(key, offset, size)
-        return None
-
     def drop(self, keep):
         for k in [k for k in self.cache if k not in keep]:
             del self.cache[k]
@@ -125,74 +116,6 @@ def load_strings(aa):
     return table
 
 
-# ---------------------------------------------------------------- icons
-
-class IconSheet:
-    """Collects item icons (by item id) into one sheet image."""
-    SIZE = 64
-    COLUMNS = 16
-
-    def __init__(self, files):
-        self.files = files
-        self.index = {}
-        self.images = []
-        self.atlases = {}
-
-    def _atlas_pixels(self, tf, tex_obj):
-        t = tf.read(tex_obj)
-        sd = t['m_StreamData']
-        key = (sd['path'], sd['offset']) if sd['size'] else (id(tf), tex_obj[0])
-        if key not in self.atlases:
-            data = self.files.read_stream(sd['path'], sd['offset'], sd['size']) if sd['size'] else t['image data']
-            if t['m_TextureFormat'] != 12 or not data:  # only DXT5 is used for icons
-                self.atlases[key] = None
-            else:
-                self.atlases[key] = icons.decode_dxt5(data, t['m_Width'], t['m_Height'])
-        return self.atlases[key]
-
-    def add(self, item_id, f, icon_ptr):
-        if item_id in self.index:
-            return self.index[item_id]
-        if not WITH_IMAGES or not HAVE_PIL:
-            return None
-        sf_, so_ = deref(self.files, f, icon_ptr)
-        if not so_:
-            return None
-        sp = sf_.read(so_)
-        af, ao = deref(self.files, sf_, sp.get('m_SpriteAtlas'))
-        if ao:
-            rd = next((e['second'] for e in af.read(ao)['m_RenderDataMap'] if e['first'] == sp['m_RenderDataKey']), None)
-            base = af
-        else:
-            rd, base = sp['m_RD'], sf_
-        if not rd:
-            return None
-        tf, to = deref(self.files, base, rd['texture'])
-        if not to:
-            return None
-        px = self._atlas_pixels(tf, to)
-        if px is None:
-            return None
-        img = icons.cut_sprite(px, rd['textureRect'], rd['settingsRaw'], self.SIZE)
-        self.index[item_id] = len(self.images)
-        self.images.append(img)
-        return self.index[item_id]
-
-    def save(self, path):
-        from PIL import Image
-        n = len(self.images)
-        rows = max(1, (n + self.COLUMNS - 1) // self.COLUMNS)
-        sheet = Image.new('RGBA', (self.COLUMNS * self.SIZE, rows * self.SIZE), (0, 0, 0, 0))
-        for i, img in enumerate(self.images):
-            sheet.paste(img, ((i % self.COLUMNS) * self.SIZE, (i // self.COLUMNS) * self.SIZE))
-        import numpy as np
-        texture.save(path, np.asarray(sheet))
-        return {'file': os.path.basename(os.path.dirname(path)) + '/' + os.path.basename(path), 'size': self.SIZE, 'columns': self.COLUMNS, 'count': n}
-
-
-ICONS = None
-
-
 # ---------------------------------------------------------------- rewards
 
 def describe_item(files, f, o, strings):
@@ -210,10 +133,6 @@ def describe_item(files, f, o, strings):
         return {'kind': 'money', 'name': 'Money'}
     else:
         d = {'kind': 'other', 'name': title}
-    if ICONS is not None and 'Icon' in v and 'ItemId' in v:
-        idx = ICONS.add(v['ItemId'], f, v['Icon'])
-        if idx is not None:
-            d['icon'] = idx
     return d
 
 
@@ -329,8 +248,6 @@ def main(game, out):
     files.add_bundle(so_bundle)
     so_name = next(n[2] for n in so_bundle.nodes if '.' not in n[2])
 
-    global ICONS
-    ICONS = IconSheet(files)
     result = {'version': 3, 'fogResolution': 512, 'slots': SLOTS, 'regions': []}
     for rid, rname in REGIONS.items():
         bpath = glob.glob(os.path.join(aa, 'r%s_%s_scenes_all_*.bundle' % (rid[1:], rname.lower())))[0]
@@ -478,9 +395,6 @@ def main(game, out):
         result['regions'].append(region)
         files.bundles.remove(bundle)
         files.drop({so_name})
-    if ICONS.images:
-        result['icons'] = ICONS.save(os.path.join(out, 'maps', 'icons.tex'))
-        print('icons', len(ICONS.images))
     with open(os.path.join(out, 'maps.json'), 'w') as f:
         json.dump(result, f, indent=1, ensure_ascii=False)
     print('wrote', os.path.join(out, 'maps.json'))

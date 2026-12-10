@@ -5,22 +5,17 @@ export interface RewardGroup {
   id: string;
   label: string;
   color: string;
-  icon: string;
 }
 
 export const GROUPS: Record<string, RewardGroup> = {
-  vehicle: { id: 'vehicle', label: 'Vehicle', color: '#d64541', icon: '🚙' },
-  area: { id: 'area', label: 'Map unlock', color: '#2f6fd6', icon: '🗺️' },
-  cargo: { id: 'cargo', label: 'Roof & bed cargo', color: '#2e9e5b', icon: '🛶' },
-  body: { id: 'body', label: 'Bars, bumpers & body', color: '#e67e22', icon: '🛡️' },
-  lights: { id: 'lights', label: 'Lights', color: '#17a2b8', icon: '💡' },
-  tools: { id: 'tools', label: 'Side tools', color: '#8d5a2b', icon: '🪓' },
-  fun: { id: 'fun', label: 'Antennas & horns', color: '#8e44ad', icon: '📯' },
-  other: { id: 'other', label: 'Other', color: '#6c757d', icon: '🎁' },
-};
-
-const SLOT_ICONS: Record<number, string> = {
-  1: '🛡️', 2: '🛞', 3: '🪓', 4: '🔖', 5: '🔗', 6: '🐂', 7: '🛶', 8: '⛺', 9: '💡', 10: '🟫', 11: '🪜', 12: '📡', 13: '🌿', 14: '📯',
+  vehicle: { id: 'vehicle', label: 'Vehicle', color: '#d64541' },
+  area: { id: 'area', label: 'Map unlock', color: '#2f6fd6' },
+  cargo: { id: 'cargo', label: 'Roof & bed cargo', color: '#2e9e5b' },
+  body: { id: 'body', label: 'Bars, bumpers & body', color: '#e67e22' },
+  lights: { id: 'lights', label: 'Lights', color: '#17a2b8' },
+  tools: { id: 'tools', label: 'Side tools', color: '#8d5a2b' },
+  fun: { id: 'fun', label: 'Antennas & horns', color: '#8e44ad' },
+  other: { id: 'other', label: 'Other', color: '#6c757d' },
 };
 
 export function groupOf(r: Reward): RewardGroup {
@@ -41,11 +36,6 @@ export function groupOf(r: Reward): RewardGroup {
     default:
       return GROUPS.body;
   }
-}
-
-export function iconOf(r: Reward): string {
-  if (r.kind === 'accessory' && r.slotId && SLOT_ICONS[r.slotId]) return SLOT_ICONS[r.slotId];
-  return groupOf(r).icon;
 }
 
 /** The rewards worth showing as tiles: one-time, visible, not money. */
