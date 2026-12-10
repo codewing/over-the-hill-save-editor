@@ -4,7 +4,7 @@
 Usage: python3 tools/extract_data.py [--no-images] "/path/to/steamapps/common/over the hill" web/public/data
 
 Writes <out>/maps.json and one map image per area (<out>/maps/<Area>.png).
-Needs Python 3.10+ and numpy (only for the images).
+Needs Python 3.10+ and numpy (only for the images); Pillow, if installed, gives smaller WebP images.
 """
 import glob
 import json
@@ -21,6 +21,11 @@ from unitybundle import Bundle  # noqa: E402
 IMG = 2048  # map image size in pixels
 REGIONS = {'R1': 'Canada', 'R2': 'Algeria'}
 WITH_IMAGES = True
+try:  # Pillow is optional: WebP output is ~10x smaller than the built-in PNG writer
+    import PIL  # noqa: F401
+    HAVE_PIL = True
+except ImportError:
+    HAVE_PIL = False
 
 # Accessory slot names, by the game's CosmeticType enum
 SLOTS = {
@@ -382,10 +387,15 @@ def main(game, out):
                 p['category'] = cat
                 p['kind'] = 'objective' if cat in ('Trail', 'Recovery') else 'poi'
                 plist.append(p)
-            img = 'maps/%s.png' % area['name']
+            img = 'maps/%s.%s' % (area['name'], 'webp' if HAVE_PIL else 'png')
             print('  area', area['name'], 'pois', len(plist), flush=True)
             if WITH_IMAGES:
-                png_rgb(os.path.join(out, img), render(terrains, (minx, maxx, minz, maxz), rid))
+                pixels = render(terrains, (minx, maxx, minz, maxz), rid)
+                if HAVE_PIL:
+                    from PIL import Image
+                    Image.fromarray(pixels, 'RGB').save(os.path.join(out, img), 'WEBP', quality=88, method=6)
+                else:
+                    png_rgb(os.path.join(out, img), pixels)
             region['areas'].append({
                 'id': prefix, 'asset': area['name'], 'name': area['title'] or area['name'][5:], 'itemId': area['itemId'],
                 'bounds': {'minX': minx, 'maxX': maxx, 'minZ': minz, 'maxZ': maxz},
