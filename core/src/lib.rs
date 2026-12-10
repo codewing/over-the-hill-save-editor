@@ -43,12 +43,12 @@ pub fn blank_fog() -> Vec<f32> {
     fog::blank(fog::DEFAULT_SIZE)
 }
 
-/// Copy of `values` with circles revealed around `points` (grid x, y pairs).
-/// `radius_scale` multiplies the game's default reveal size.
+/// Copy of `values` with circles revealed around points, given as quads of
+/// grid x, grid y, fully clear radius and fade width (both in grid cells).
 #[wasm_bindgen(js_name = stampFog)]
-pub fn stamp_fog(values: &[f32], points: &[f32], radius_scale: f32) -> Vec<f32> {
+pub fn stamp_fog(values: &[f32], quads: &[f32]) -> Vec<f32> {
     let mut v = values.to_vec();
-    fog::stamp(&mut v, points, fog::CLEAR_RADIUS * radius_scale, fog::FADE_WIDTH * radius_scale);
+    fog::stamp_each(&mut v, quads);
     v
 }
 

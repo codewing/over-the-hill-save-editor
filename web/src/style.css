@@ -1,14 +1,15 @@
 :root {
-  --bg: #15191c;
-  --panel: #1c2226;
-  --line: #2c343a;
-  --text: #e3e7ea;
-  --muted: #8c979f;
-  --accent: #79a86b;
-  --s0: #9aa3ad;
-  --s1: #f2b632;
-  --s2: #4fd17a;
-  color-scheme: dark;
+  --bg: #e9e4d6;
+  --panel: #f7f3e8;
+  --line: #d8cfbb;
+  --text: #2b2925;
+  --muted: #776f62;
+  --accent: #3d7a4a;
+  --btn: #fffdf7;
+  --s0: #9aa0a6;
+  --s1: #e8a317;
+  --s2: #2fa84f;
+  color-scheme: light;
   font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
@@ -64,7 +65,7 @@ button,
 .button {
   font: inherit;
   color: var(--text);
-  background: #262e33;
+  background: var(--btn);
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 6px 12px;
@@ -74,7 +75,7 @@ button,
 
 button:hover:not(:disabled),
 .button:hover {
-  border-color: #46525a;
+  border-color: #a99f8a;
 }
 
 button:disabled {
@@ -85,7 +86,7 @@ button:disabled {
 button.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #10150e;
+  color: #fff;
   font-weight: 600;
 }
 
@@ -99,6 +100,7 @@ button.primary {
   width: 360px;
   flex: none;
   overflow-y: auto;
+  overflow-x: hidden;
   border-right: 1px solid var(--line);
   background: var(--panel);
   padding: 4px 14px 20px;
@@ -140,7 +142,7 @@ button.primary {
 
 .area-btn.active {
   border-color: var(--accent);
-  background: #24301f;
+  background: #e2eedb;
 }
 
 .check,
@@ -193,17 +195,17 @@ button.primary {
 }
 
 .seg button.on.s0 {
-  background: #3a4248;
+  background: #d9d4c7;
 }
 
 .seg button.on.s1 {
   background: var(--s1);
-  color: #1b1503;
+  color: #2b1f00;
 }
 
 .seg button.on.s2 {
   background: var(--s2);
-  color: #06200f;
+  color: #fff;
 }
 
 .hint {
@@ -255,13 +257,18 @@ button.primary {
   cursor: grab;
 }
 
+.sidebar h3 {
+  color: var(--muted);
+}
+
 .banner {
   position: absolute;
   top: 12px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(20, 24, 27, 0.92);
+  background: rgba(255, 253, 247, 0.95);
   border: 1px solid var(--line);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   padding: 6px 14px;
   border-radius: 8px;
   pointer-events: none;
@@ -270,12 +277,63 @@ button.primary {
 .tooltip {
   position: absolute;
   pointer-events: none;
-  background: rgba(16, 19, 21, 0.95);
+  background: rgba(255, 253, 247, 0.97);
   border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 3px 8px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+  border-radius: 8px;
+  padding: 7px 10px;
   font-size: 12.5px;
-  white-space: nowrap;
+  max-width: 320px;
+}
+
+.tooltip .tt-sub {
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+.tooltip ul {
+  list-style: none;
+  margin: 6px 0 2px;
+  padding: 0;
+}
+
+.tooltip li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0;
+}
+
+.tooltip li i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  flex: none;
+}
+
+.legend .tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  background: #f6d44c;
+  border: 3px solid;
+  border-radius: 4px;
+  font-style: normal;
+  font-size: 12px;
+}
+
+.about p {
+  margin: 6px 0;
+  font-size: 13px;
+}
+
+.about .warn {
+  background: #fbecd0;
+  border: 1px solid #e8c88a;
+  border-radius: 6px;
+  padding: 6px 8px;
 }
 
 @media (max-width: 800px) {

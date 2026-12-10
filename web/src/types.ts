@@ -19,9 +19,26 @@ export interface Bounds {
 
 export type Category = 'Cabin' | 'Generic' | 'Scenic' | 'Trail' | 'Recovery' | 'EntryPortal' | 'ExitPortal';
 
+export interface Reward {
+  kind: 'vehicle' | 'accessory' | 'area' | 'money' | 'other';
+  name: string;
+  count: number;
+  slot?: string;
+  slotId?: number;
+  /** granted together with the visible reward (e.g. the bed variant of a roof part) */
+  hidden?: boolean;
+  /** granted every time (trails, recoveries) */
+  repeat?: boolean;
+}
+
 export interface Poi {
   name: string;
+  /** English display name from the game */
+  title: string;
   itemId: number;
+  /** [fully revealed radius, outer fade radius] in metres */
+  reveal?: [number, number];
+  rewards: Reward[];
   x: number;
   z: number;
   category: Category;
@@ -30,6 +47,7 @@ export interface Poi {
 
 export interface Mechanic {
   name: string;
+  title: string;
   itemId: number;
   x: number;
   z: number;

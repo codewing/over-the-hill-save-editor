@@ -1,6 +1,7 @@
 import './style.css';
 import init, { applyPlan, blankFog, decodeFog, encodeFog, fogToRgba, stampFog, summarizeSave, Zip } from './pkg/otu_core.js';
 import { MapView, type Marker } from './mapview';
+import { GROUPS } from './rewards';
 import { canWriteFolders, download, fromFileList, pickFolder, writeToFolder, type LoadedSave } from './saveio';
 import { CATEGORY_LABELS, type Area, type Category, type MapsData, type Plan, type Progress, type SaveSummary } from './types';
 
@@ -25,6 +26,8 @@ interface State {
   reveal: boolean;
   radius: number;
   showFog: boolean;
+  showRewards: boolean;
+  hideCollected: boolean;
 }
 
 let S: State;
@@ -67,14 +70,21 @@ function fogFor(a: Area): Float32Array {
   const base = fresh ? blankFog() : S.origFog.get(a.asset) ?? blankFog();
   if (!S.reveal) return base;
   const b = a.bounds;
+  const cellM = (b.maxX - b.minX) / res;
   const pts: number[] = [];
-  const add = (x: number, z: number) =>
-    pts.push(((x - b.minX) / (b.maxX - b.minX)) * res, ((z - b.minZ) / (b.maxZ - b.minZ)) * res);
-  for (const p of a.pois) if (prog(p.itemId) >= 1) add(p.x, p.z);
+  // the game's own reveal radii (metres): fully clear inside `inner`, fading out until `outer`
+  const add = (x: number, z: number, reveal: [number, number] = [250, 400]) =>
+    pts.push(
+      ((x - b.minX) / (b.maxX - b.minX)) * res,
+      ((z - b.minZ) / (b.maxZ - b.minZ)) * res,
+      (reveal[0] / cellM) * S.radius,
+      ((reveal[1] - reveal[0]) / cellM) * S.radius,
+    );
+  for (const p of a.pois) if (prog(p.itemId) >= 1) add(p.x, p.z, p.reveal);
   // the mechanic shares one save entry across all maps: only reveal it on maps that are in use
   const inUse = isUnlocked(a) || a.pois.some((p) => prog(p.itemId) >= 1);
   if (a.mechanic && prog(a.mechanic.itemId) >= 1 && inUse) add(a.mechanic.x, a.mechanic.z);
-  return stampFog(base, new Float32Array(pts), S.radius);
+  return stampFog(base, new Float32Array(pts));
 }
 
 // ---------- rendering ----------
@@ -91,7 +101,11 @@ function renderAreaList() {
       const b = document.createElement('button');
       b.className = 'area-btn' + (a === S.current ? ' active' : '');
       const lock = S.loaded && !isUnlocked(a) && st.seen === 0 ? ' 🔒' : '';
-      b.innerHTML = `<span>${a.id} · ${a.name}${lock}</span><small>${st.done}/${st.total}</small>`;
+      const label = document.createElement('span');
+      label.textContent = `${a.id} · ${a.name}${lock}`;
+      const count = document.createElement('small');
+      count.textContent = `${st.done}/${st.total}`;
+      b.append(label, count);
       b.onclick = () => selectArea(a);
       el.append(b);
     }
@@ -184,23 +198,25 @@ function renderAreaPanel() {
 function markers(a: Area): Marker[] {
   const ms: Marker[] = a.pois.map((p) => ({
     itemId: p.itemId,
-    label: p.name.replace(/^R\dA\d_/, ''),
+    title: p.title || p.name.replace(/^R\dA\d_/, ''),
     category: p.category,
     x: p.x,
     z: p.z,
     progress: prog(p.itemId),
+    rewards: p.rewards,
   }));
   if (a.mechanic) {
-    ms.push({ itemId: a.mechanic.itemId, label: 'Mechanic', category: 'Mechanic', x: a.mechanic.x, z: a.mechanic.z, progress: prog(a.mechanic.itemId) });
+    const m = a.mechanic;
+    ms.push({ itemId: m.itemId, title: `${m.title || 'Mechanic'} (mechanic)`, category: 'Mechanic', x: m.x, z: m.z, progress: prog(m.itemId), rewards: [] });
   }
   return ms;
 }
 
 function renderMap() {
   const a = S.current;
-  view.dimmed = false;
+  view.options = { showRewards: S.showRewards, hideCollected: S.hideCollected };
   view.setMarkers(markers(a));
-  view.setFog(S.showFog && S.loaded ? fogToRgba(fogFor(a)) : null, S.data.fogResolution);
+  view.setFog(S.showFog ? fogToRgba(fogFor(a)) : null, S.data.fogResolution);
   const banner = $('map-banner');
   if (!S.loaded) {
     banner.textContent = 'Preview mode: open your save folder to load your progress and write changes.';
@@ -425,6 +441,8 @@ async function main() {
     reveal: true,
     radius: 1,
     showFog: true,
+    showRewards: true,
+    hideCollected: false,
   };
   view = new MapView($('map') as HTMLCanvasElement, $('tooltip'));
   view.onClick = (m) => {
@@ -464,6 +482,26 @@ async function main() {
     S.showFog = show.checked;
     renderMap();
   };
+  const showRewards = $('show-rewards') as HTMLInputElement;
+  showRewards.onchange = () => {
+    S.showRewards = showRewards.checked;
+    renderMap();
+  };
+  const hideCollected = $('hide-collected') as HTMLInputElement;
+  hideCollected.onchange = () => {
+    S.hideCollected = hideCollected.checked;
+    renderMap();
+  };
+  const legend = $('reward-legend');
+  for (const g of Object.values(GROUPS)) {
+    const row = document.createElement('div');
+    const sw = document.createElement('i');
+    sw.className = 'tile';
+    sw.style.borderColor = g.color;
+    sw.textContent = g.icon;
+    row.append(sw, document.createTextNode(` ${g.label}`));
+    legend.append(row);
+  }
   ($('write') as HTMLButtonElement).onclick = () => writeChanges(false);
   ($('download') as HTMLButtonElement).onclick = () => writeChanges(true);
 

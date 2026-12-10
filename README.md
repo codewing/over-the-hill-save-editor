@@ -1,10 +1,18 @@
 # Over The Hill – save editor
 
-A small web app for editing your *Over The Hill* save: see every map with its cabins, points of
-interest, scenic spots, trails, recoveries, portals and the mechanic, click to mark them
-undiscovered / discovered / completed, and reveal the fog of war around them.
+A small web app for editing your *Over The Hill* save: see every map, styled like the in-game map,
+with its cabins, points of interest, scenic spots, trails, recoveries, portals, the mechanic and the
+unlockables each of them gives. Click to mark them undiscovered / discovered / completed, and reveal
+the fog of war around them.
 
 Everything runs in your browser; your save never leaves your machine.
+
+**Why this tool exists:** I lost my save to the save migration and wanted to see if AI can help me
+get it back. Turns out it works quite nicely.
+
+> [!WARNING]
+> This tool will most likely **not be maintained**, since my save works again.
+> **Back up your `Saves` folder before using it.** The game may change its save format at any time.
 
 ## Using it
 
@@ -66,8 +74,9 @@ python3 tools/extract_data.py "/path/to/steamapps/common/over the hill" web/publ
 ```
 
 The extractor reads the Addressables bundles directly (UnityFS + LZ4 + SerializedFile type trees),
-finds each point's world position in the map scenes, and renders a hillshade from the terrain
-heightmaps. Map bounds are taken from the terrain tiles; the 512×512 fog grid spans the same area.
+finds each point's world position, English name, reveal radii and rewards, and renders the map
+from the terrain: heightmap hillshade and contours, vegetation from tree density, water and tracks
+from the terrain paint layers. Needs Python 3.10+ and numpy. Map bounds are taken from the terrain tiles; the 512×512 fog grid spans the same area.
 
 ## File formats (as far as this tool needs them)
 

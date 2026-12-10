@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
 """Extract map data for the unlocker web app from an Over The Hill install.
 
-Usage: python3 tools/extract_data.py "/path/to/steamapps/common/over the hill" public/data
+Usage: python3 tools/extract_data.py [--no-images] "/path/to/steamapps/common/over the hill" web/public/data
 
-Add --no-images to only refresh maps.json.
-
-Writes <out>/maps.json and one relief image per area (<out>/maps/<Area>.png).
-Pure Python: no third-party packages needed.
+Writes <out>/maps.json and one map image per area (<out>/maps/<Area>.png).
+Needs Python 3.10+ and numpy (only for the images).
 """
 import glob
 import json
-import math
 import os
 import re
 import struct
@@ -21,9 +18,19 @@ sys.path.insert(0, os.path.dirname(__file__))
 from sf import SF  # noqa: E402
 from unitybundle import Bundle  # noqa: E402
 
-IMG = 1024  # relief image size in pixels
+IMG = 2048  # map image size in pixels
 REGIONS = {'R1': 'Canada', 'R2': 'Algeria'}
+WITH_IMAGES = True
 
+# Accessory slot names, by the game's CosmeticType enum
+SLOTS = {
+    1: 'Front bar', 2: 'Rear', 3: 'Side tool', 4: 'Front plate', 5: 'Rear plate / hitch', 6: 'Hood',
+    7: 'Roof', 8: 'Bed', 9: 'Lights', 10: 'Mudflaps', 11: 'Side steps', 12: 'Antenna',
+    13: 'Bush cables', 14: 'Horn',
+}
+
+
+# ---------------------------------------------------------------- helpers
 
 def qrot(q, v):
     x, y, z, w = q; vx, vy, vz = v
@@ -37,19 +44,9 @@ def qmul(a, b):
             w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2, w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2)
 
 
-def mono_name_and_id(sf, obj):
-    """Name of a ScriptableObject plus the uint32 ItemId that directly follows it."""
-    d = sf.d; start = obj[1]
-    L = struct.unpack_from('<i', d, start + 28)[0]
-    if not 0 < L < 200:
-        return None, None
-    name = d[start + 32:start + 32 + L].decode('utf8', 'replace')
-    e = (start + 32 + L + 3) // 4 * 4
-    return name, struct.unpack_from('<I', d, e)[0]
-
-
-def png(path, w, h, rows):
-    raw = b''.join(b'\0' + r for r in rows)
+def png_rgb(path, arr):
+    h, w, _ = arr.shape
+    raw = b''.join(b'\0' + arr[y].tobytes() for y in range(h))
     def ch(t, b):
         return struct.pack('>I', len(b)) + t + b + struct.pack('>I', zlib.crc32(t + b))
     with open(path, 'wb') as f:
@@ -65,81 +62,226 @@ def category(name):
     return 'Other'
 
 
-def relief(terrains, bounds, region):
+class Files:
+    """Lazily loaded serialized files, from the bundles we know about."""
+
+    def __init__(self):
+        self.bundles = []
+        self.cache = {}
+
+    def add_bundle(self, b):
+        self.bundles.append(b)
+
+    def get(self, ext_path):
+        key = ext_path.split('/')[-1]
+        if key not in self.cache:
+            for b in self.bundles:
+                if any(n[2] == key for n in b.nodes):
+                    print('  loading', key, flush=True)
+                    f = SF(b.read_node(key))
+                    f.by = {o[0]: o for o in f.objects}
+                    self.cache[key] = f
+                    break
+            else:
+                return None
+        return self.cache[key]
+
+    def drop(self, keep):
+        for k in [k for k in self.cache if k not in keep]:
+            del self.cache[k]
+
+
+def deref(files, f, ptr):
+    """Follow a PPtr from serialized file f. Returns (file, object) or (None, None)."""
+    if not isinstance(ptr, dict) or ptr.get('m_PathID', 0) == 0:
+        return None, None
+    if ptr['m_FileID'] == 0:
+        tf = f
+    else:
+        tf = files.get(f.externals[ptr['m_FileID'] - 1])
+    if tf is None:
+        return None, None
+    o = tf.by.get(ptr['m_PathID'])
+    return (tf, o) if o else (None, None)
+
+
+# ---------------------------------------------------------------- localisation
+
+def load_strings(aa):
+    path = glob.glob(os.path.join(aa, 'localization-string-tables-english(en)_assets_all*.bundle'))[0]
+    b = Bundle(path)
+    s = SF(b.read_node(next(n[2] for n in b.nodes if '.' not in n[2])))
+    table = {}
+    for o in s.objects:
+        if s.types[o[3]].classID != 114:
+            continue
+        v = s.read(o)
+        for e in v.get('m_TableData', []):
+            table[e['m_Id']] = e['m_Localized']
+    return table
+
+
+# ---------------------------------------------------------------- rewards
+
+def describe_item(files, f, o, strings):
+    v = f.read(o)
+    name = v.get('m_Name', '?')
+    title = strings.get(v.get('Name', {}).get('m_TableEntryReference', {}).get('m_KeyId'), '') or name
+    if 'CosmeticType' in v:
+        ct = v['CosmeticType']
+        return {'kind': 'accessory', 'name': title, 'slot': SLOTS.get(ct, 'Part'), 'slotId': ct}
+    if 'CountryCode' in v:
+        return {'kind': 'vehicle', 'name': title}
+    if 'sceneReference' in v:
+        return {'kind': 'area', 'name': title, 'asset': name}
+    if name == 'Money':
+        return {'kind': 'money', 'name': 'Money'}
+    return {'kind': 'other', 'name': title}
+
+
+def rewards_of(files, f, info, strings):
+    out = []
+    for field, repeat in (('OneTimeReward', False), ('EveryTimeReward', True)):
+        rf, ro = deref(files, f, info.get(field))
+        if not ro:
+            continue
+        r = rf.read(ro)
+        for lst, hidden in (('Rewards', False), ('HiddenRewards', True)):
+            for it in r.get(lst, []):
+                xf, xo = deref(files, rf, it['Item'])
+                if not xo:
+                    continue
+                d = describe_item(files, xf, xo, strings)
+                d['count'] = it['Count']
+                if hidden:
+                    d['hidden'] = True
+                if repeat:
+                    d['repeat'] = True
+                out.append(d)
+    return out
+
+
+# ---------------------------------------------------------------- map image
+
+def render(terrains, bounds, region):
+    import numpy as np
     minx, maxx, minz, maxz = bounds
     W = IMG
-    heights = [[0.0] * W for _ in range(W)]
-    hmin, hmax = 1e9, -1e9
-    for py in range(W):
-        z = maxz - (py + 0.5) / W * (maxz - minz)  # row 0 = north (max z)
-        for px in range(W):
-            x = minx + (px + 0.5) / W * (maxx - minx)
-            for t in terrains:
-                tx, tz, sx, sz, res, sy, hs = t
-                if tx <= x < tx + sx and tz <= z < tz + sz:
-                    ix = int((x - tx) / sx * (res - 1)); iz = int((z - tz) / sz * (res - 1))
-                    h = hs[iz * res + ix] / 32766.0 * sy
-                    heights[py][px] = h
-                    hmin = min(hmin, h); hmax = max(hmax, h)
-                    break
     cell = (maxx - minx) / W
-    rows = []
-    lx, ly, lz = -0.5, 0.75, 0.45
-    ln = math.sqrt(lx * lx + ly * ly + lz * lz); lx /= ln; ly /= ln; lz /= ln
-    if region == 'R2':
-        low, high = (196, 160, 112), (236, 214, 170)
-    else:
-        low, high = (84, 112, 72), (214, 212, 204)
-    for py in range(W):
-        r = bytearray()
-        for px in range(W):
-            h = heights[py][px]
-            dx = (heights[py][min(px + 1, W - 1)] - heights[py][max(px - 1, 0)]) / (2 * cell)
-            dz = (heights[max(py - 1, 0)][px] - heights[min(py + 1, W - 1)][px]) / (2 * cell)
-            nx, ny, nz = -dx, 1.0, -dz
-            n = math.sqrt(nx * nx + ny * ny + nz * nz)
-            shade = max(0.0, (nx * lx + ny * ly + nz * lz) / n)
-            shade = 0.35 + 0.65 * shade
-            t = (h - hmin) / (hmax - hmin + 1e-6)
-            for c in range(3):
-                r.append(max(0, min(255, int((low[c] + (high[c] - low[c]) * t) * shade))))
-        rows.append(bytes(r))
-    return rows
+    H = np.zeros((W, W), np.float32)
+    water = np.zeros((W, W), np.float32)
+    road = np.zeros((W, W), np.float32)
+    snow = np.zeros((W, W), np.float32)
+    trees = np.zeros((W, W), np.float32)
+    for t in terrains:
+        n = int(round(t['sx'] / cell))
+        c0 = int(round((t['x'] - minx) / cell))
+        r0 = int(round((maxz - (t['z'] + t['sz'])) / cell))
+        res = t['res']
+        idx = ((np.arange(n) + 0.5) / n * (res - 1)).astype(int)
+        hs = np.frombuffer(t['heights'], np.int16).reshape(res, res).astype(np.float32) * (t['sy'] / 32766.0)
+        H[r0:r0 + n, c0:c0 + n] = hs[np.ix_(idx, idx)][::-1]
+        for key, (data, R, ch) in t['splat'].items():
+            ia = ((np.arange(n) + 0.5) / n * R).astype(int)
+            a = np.frombuffer(data, np.uint8)[:R * R * 4].reshape(R, R, 4)[:, :, ch]
+            tile = a[np.ix_(ia, ia)][::-1].astype(np.float32) / 255
+            dst = {'water': water, 'road': road, 'snow': snow}[key]
+            dst[r0:r0 + n, c0:c0 + n] = np.maximum(dst[r0:r0 + n, c0:c0 + n], tile)
+        if t['trees']:
+            p = np.array(t['trees'], np.float32)
+            cx = np.clip(((t['x'] + p[:, 0] * t['sx']) - minx) / cell, 0, W - 1).astype(int)
+            cy = np.clip((maxz - (t['z'] + p[:, 1] * t['sz'])) / cell, 0, W - 1).astype(int)
+            np.add.at(trees, (cy, cx), 1)
 
+    def box(a, r):
+        for axis in (0, 1):
+            c = np.cumsum(np.pad(a, [(r + 1, r) if i == axis else (0, 0) for i in range(2)], mode='edge'), axis=axis)
+            a = (np.take(c, range(2 * r + 1, c.shape[axis]), axis=axis) - np.take(c, range(0, c.shape[axis] - 2 * r - 1), axis=axis)) / (2 * r + 1)
+        return a
+
+    dens = box(box(trees, 10), 10) * (cell * cell)  # trees per m^2, roughly
+    dens /= max(np.percentile(dens[dens > 0], 60) if (dens > 0).any() else 1, 1e-9)
+    veg = np.clip((dens - 0.12) / 0.35, 0, 1)
+
+    # hillshade
+    gy, gx = np.gradient(H, cell)
+    nx, ny, nz = -gx, np.ones_like(H), gy  # image rows grow southwards
+    norm = np.sqrt(nx * nx + ny * ny + nz * nz)
+    lx, ly, lz = -0.55, 0.7, -0.45
+    ll = (lx * lx + ly * ly + lz * lz) ** 0.5
+    dot = (nx * lx + ny * ly + nz * lz) / norm / ll
+    shade = np.clip(1 + 0.5 * (dot - ly / ll), 0.7, 1.04)
+    slope = 1 - ny / norm
+
+    if region == 'R2':
+        paper = np.array([244, 236, 220], np.float32)
+        green = np.array([226, 226, 196], np.float32)
+    else:
+        paper = np.array([246, 243, 235], np.float32)
+        green = np.array([205, 229, 204], np.float32)
+    waterc = np.array([168, 198, 216], np.float32)
+    rockc = np.array([222, 219, 212], np.float32)
+
+    img = np.empty((W, W, 3), np.float32)
+    img[:] = paper
+    rock = np.clip((slope - 0.25) / 0.3, 0, 1)[..., None]
+    img = img * (1 - rock * 0.6) + rockc * (rock * 0.6)
+    v = (veg * (1 - snow * 0.8))[..., None]
+    img = img * (1 - v) + green * v
+    img *= shade[..., None]
+
+    # contours every 10 m, stronger every 50 m
+    def lines(step):
+        q = np.floor(H / step)
+        m = np.zeros_like(H, bool)
+        m[:, :-1] |= q[:, :-1] != q[:, 1:]
+        m[:-1, :] |= q[:-1, :] != q[1:, :]
+        return m
+    c10 = lines(10)
+    c50 = lines(50)
+    img[c10] *= 0.93
+    img[c50] *= 0.86
+
+    wm = np.clip((water - 0.35) / 0.3, 0, 1)[..., None]
+    img = img * (1 - wm) + waterc * wm
+
+    # dashed tracks
+    yy, xx = np.mgrid[0:W, 0:W]
+    dash = ((xx // 5 + yy // 5) % 2 == 0)
+    rm = (road > 0.55) & (wm[..., 0] < 0.5) & dash
+    img[rm] = img[rm] * 0.25 + np.array([40, 40, 40], np.float32) * 0.75
+    return np.clip(img, 0, 255).astype(np.uint8)
+
+
+# ---------------------------------------------------------------- main
 
 def main(game, out):
     aa = os.path.join(game, 'over the hill_Data', 'StreamingAssets', 'aa', 'StandaloneLinux64')
     if not os.path.isdir(aa):
         aa = glob.glob(os.path.join(game, '*_Data', 'StreamingAssets', 'aa', '*'))[0]
     os.makedirs(os.path.join(out, 'maps'), exist_ok=True)
+    strings = load_strings(aa)
+    loc = lambda ls: strings.get(ls.get('m_TableEntryReference', {}).get('m_KeyId'), '') if isinstance(ls, dict) else ''
 
+    files = Files()
     so_bundle = Bundle(glob.glob(os.path.join(aa, 'scriptableobjects_assets_all_*.bundle'))[0])
+    files.add_bundle(so_bundle)
     so_name = next(n[2] for n in so_bundle.nodes if '.' not in n[2])
-    files = {so_name: SF(so_bundle.read_node(so_name))}
 
-    result = {'fogResolution': 512, 'regions': []}
+    result = {'version': 2, 'fogResolution': 512, 'slots': SLOTS, 'regions': []}
     for rid, rname in REGIONS.items():
         bpath = glob.glob(os.path.join(aa, 'r%s_%s_scenes_all_*.bundle' % (rid[1:], rname.lower())))[0]
         bundle = Bundle(bpath)
-        names_in_bundle = {n[2] for n in bundle.nodes}
+        files.add_bundle(bundle)
         region = {'id': rid, 'name': rname, 'areas': []}
 
-        def ext_file(path):
-            key = path.split('/')[-1]
-            if key not in files:
-                if key not in names_in_bundle:
-                    return None
-                print('  loading', key, flush=True)
-                files[key] = SF(bundle.read_node(key))
-            return files[key]
-
-        for scene_name in sorted(n for n in names_in_bundle if '.' not in n):
+        for scene_name in sorted(n[2] for n in bundle.nodes if '.' not in n[2]):
             print(rid, 'scene', scene_name, flush=True)
             s = SF(bundle.read_node(scene_name))
-            tr = {}; go2tr = {}; go_name = {}
+            s.by = {o[0]: o for o in s.objects}
+            tr = {}; go2tr = {}
             for o in s.objects:
-                cid = s.types[o[3]].classID
-                if cid == 4:
+                if s.types[o[3]].classID == 4:
                     t = s.read(o); tr[o[0]] = t; go2tr[t['m_GameObject']['m_PathID']] = o[0]
 
             def world(pid):
@@ -154,29 +296,44 @@ def main(game, out):
                 v = qrot(pq, (p[0] * ps[0], p[1] * ps[1], p[2] * ps[2]))
                 return (pp[0] + v[0], pp[1] + v[1], pp[2] + v[2]), qmul(pq, q), (ps[0] * sc[0], ps[1] * sc[1], ps[2] * sc[2])
 
-            def resolve(ref):
-                if not isinstance(ref, dict) or ref.get('m_FileID', 0) == 0:
-                    return None, None
-                f = ext_file(s.externals[ref['m_FileID'] - 1])
-                if f is None:
-                    return None, None
-                o = f.__dict__.setdefault('_by', {}).get(ref['m_PathID'])
-                if o is None:
-                    f._by = {x[0]: x for x in f.objects}; o = f._by.get(ref['m_PathID'])
-                return mono_name_and_id(f, o) if o else (None, None)
-
             area = None; pois = {}; mechanic = None; terrains = []
             for o in s.objects:
                 t = s.types[o[3]]
                 if t.classID == 218:  # Terrain
                     m = s.read(o)
                     pos = world(go2tr[m['m_GameObject']['m_PathID']])[0]
-                    td = m['m_TerrainData']
-                    f = ext_file(s.externals[td['m_FileID'] - 1])
-                    tdo = next(x for x in f.objects if x[0] == td['m_PathID'])
-                    hm = f.read(tdo)['m_Heightmap']
+                    tf, to = deref(files, s, m['m_TerrainData'])
+                    td = tf.read(to)
+                    hm = td['m_Heightmap']
                     res = hm['m_Resolution']; sc = hm['m_Scale']
-                    terrains.append((pos[0], pos[2], (res - 1) * sc['x'], (res - 1) * sc['z'], res, sc['y'], hm['m_Heights']))
+                    entry = {'x': pos[0], 'z': pos[2], 'sx': (res - 1) * sc['x'], 'sz': (res - 1) * sc['z'],
+                             'res': res, 'sy': sc['y'], 'heights': hm['m_Heights'].tobytes(), 'splat': {}, 'trees': []}
+                    if WITH_IMAGES:
+                        sd = td['m_SplatDatabase']
+                        texs = [deref(files, tf, p) for p in sd['m_AlphaTextures']]
+                        for li, lp in enumerate(sd['m_TerrainLayers']):
+                            lf, lo = deref(files, tf, lp)
+                            lname = lf.read(lo)['m_Name'] if lo else ''
+                            key = ('water' if 'RiverBed' in lname else
+                                   'road' if ('GravelRoad' in lname or 'DirtTrack' in lname) else
+                                   'snow' if ('Snow' in lname or 'Ice' in lname) else None)
+                            if not key or li // 4 >= len(texs) or not texs[li // 4][1]:
+                                continue
+                            xf, xo = texs[li // 4]
+                            tex = xf.read(xo)
+                            prev = entry['splat'].get(key)
+                            data = tex['image data']
+                            if prev:  # combine two layers of the same kind
+                                import numpy as np
+                                R = tex['m_Width']
+                                a = np.frombuffer(prev[0], np.uint8)[:R * R * 4].reshape(R, R, 4)[:, :, prev[2]]
+                                b2 = np.frombuffer(data, np.uint8)[:R * R * 4].reshape(R, R, 4)[:, :, li % 4]
+                                merged = np.zeros((R, R, 4), np.uint8); merged[:, :, 0] = np.maximum(a, b2)
+                                entry['splat'][key] = (merged.tobytes(), R, 0)
+                            else:
+                                entry['splat'][key] = (data, tex['m_Width'], li % 4)
+                        entry['trees'] = [(ti['position']['x'], ti['position']['z']) for ti in td['m_DetailDatabase']['m_TreeInstances']]
+                    terrains.append(entry)
                     continue
                 if t.classID != 114 or not t.nodes:
                     continue
@@ -191,48 +348,58 @@ def main(game, out):
                 pos = world(go2tr[gp])[0]
                 is_merchant = 'merchantCamera' in top
                 for k in fields:
-                    name, iid = resolve(m.get(k))
-                    if not name:
+                    f, io = deref(files, s, m.get(k))
+                    if not io:
                         continue
+                    info = f.read(io)
+                    name = info.get('m_Name', '')
+                    if 'ItemId' not in info:
+                        continue
+                    rec = {'name': name, 'title': loc(info.get('Name')), 'itemId': info['ItemId'],
+                           'x': round(pos[0], 1), 'z': round(pos[2], 1)}
                     if k == 'info' and is_merchant:
-                        mechanic = {'name': name, 'itemId': iid, 'x': round(pos[0], 1), 'z': round(pos[2], 1)}
+                        rec['title'] = rec['title'] or 'Mechanic'
+                        mechanic = rec
                     elif k == 'areaInfo':
-                        area = (name, iid)
+                        area = rec
                     elif name not in pois and 'Reward' not in name:
-                        pois[name] = {'name': name, 'itemId': iid, 'x': round(pos[0], 1), 'z': round(pos[2], 1)}
+                        if 'RevealInnerRadius' in info:
+                            rec['reveal'] = [info['RevealInnerRadius'], info['RevealOuterRadius']]
+                        rec['rewards'] = rewards_of(files, f, info, strings)
+                        pois[name] = rec
             if not area:
                 print('  no area info, skipped'); continue
-            minx = min(t[0] for t in terrains); maxx = max(t[0] + t[2] for t in terrains)
-            minz = min(t[1] for t in terrains); maxz = max(t[1] + t[3] for t in terrains)
+            minx = min(t['x'] for t in terrains); maxx = max(t['x'] + t['sx'] for t in terrains)
+            minz = min(t['z'] for t in terrains); maxz = max(t['z'] + t['sz'] for t in terrains)
             if mechanic:
                 pois.pop(mechanic['name'], None)
+            prefix = area['name'][:4]
             plist = []
             for p in sorted(pois.values(), key=lambda p: (category(p['name']), int(re.sub(r'\D', '', p['name'][5:]) or 0))):
                 cat = category(p['name'])
-                if not p['name'].startswith(area[0][:4]) or cat == 'Other':
+                if not p['name'].startswith(prefix) or cat == 'Other':
                     continue
                 p['category'] = cat
                 p['kind'] = 'objective' if cat in ('Trail', 'Recovery') else 'poi'
                 plist.append(p)
-            img = 'maps/%s.png' % area[0]
-            print('  area', area, 'pois', len(plist), 'bounds', (minx, maxx, minz, maxz), flush=True)
+            img = 'maps/%s.png' % area['name']
+            print('  area', area['name'], 'pois', len(plist), flush=True)
             if WITH_IMAGES:
-                png(os.path.join(out, img), IMG, IMG, relief(terrains, (minx, maxx, minz, maxz), rid))
+                png_rgb(os.path.join(out, img), render(terrains, (minx, maxx, minz, maxz), rid))
             region['areas'].append({
-                'id': area[0][:4], 'asset': area[0], 'name': area[0][5:], 'itemId': area[1],
+                'id': prefix, 'asset': area['name'], 'name': area['title'] or area['name'][5:], 'itemId': area['itemId'],
                 'bounds': {'minX': minx, 'maxX': maxx, 'minZ': minz, 'maxZ': maxz},
                 'image': img, 'pois': plist, 'mechanic': mechanic,
             })
+            del terrains
         region['areas'].sort(key=lambda a: a['id'])
         result['regions'].append(region)
-        for k in [k for k in files if k != so_name]:
-            del files[k]
+        files.bundles.remove(bundle)
+        files.drop({so_name})
     with open(os.path.join(out, 'maps.json'), 'w') as f:
-        json.dump(result, f, indent=1)
+        json.dump(result, f, indent=1, ensure_ascii=False)
     print('wrote', os.path.join(out, 'maps.json'))
 
-
-WITH_IMAGES = True
 
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]

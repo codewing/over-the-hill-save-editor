@@ -1,25 +1,74 @@
-import type { Area, Category, Progress } from './types';
+import { describe, groupOf, iconOf, unlockables } from './rewards';
+import type { Area, Category, Progress, Reward } from './types';
 
 export interface Marker {
   itemId: number;
-  label: string;
+  title: string;
   category: Category | 'Mechanic';
   x: number; // world
   z: number; // world
   progress: Progress;
+  rewards: Reward[];
 }
 
-const COLORS: Record<Progress, string> = { 0: '#9aa3ad', 1: '#f2b632', 2: '#4fd17a' };
-const GLYPH: Record<Marker['category'], string> = {
-  Cabin: '⌂',
-  Generic: '•',
-  Scenic: '◉',
-  Trail: '⚑',
-  Recovery: '✚',
-  EntryPortal: '⇥',
-  ExitPortal: '⇤',
-  Mechanic: '🔧',
+export interface ViewOptions {
+  showRewards: boolean;
+  hideCollected: boolean;
+}
+
+const STATE_RING: Record<Progress, string> = { 0: '#9aa0a6', 1: '#e8a317', 2: '#2fa84f' };
+const STATE_LABEL = ['Undiscovered', 'Discovered', 'Completed'];
+const CATEGORY_LABEL: Record<Marker['category'], string> = {
+  Cabin: 'Cabin',
+  Generic: 'Point of interest',
+  Scenic: 'Scenic spot',
+  Trail: 'Trail',
+  Recovery: 'Recovery',
+  EntryPortal: 'Entry portal',
+  ExitPortal: 'Exit portal',
+  Mechanic: 'Mechanic',
 };
+
+/** Small monochrome pictograms drawn with canvas paths, centred on 0,0 in a 1×1 box. */
+function glyph(ctx: CanvasRenderingContext2D, cat: Marker['category']) {
+  ctx.beginPath();
+  switch (cat) {
+    case 'Cabin':
+      ctx.moveTo(-0.42, -0.02); ctx.lineTo(0, -0.4); ctx.lineTo(0.42, -0.02);
+      ctx.lineTo(0.3, -0.02); ctx.lineTo(0.3, 0.36); ctx.lineTo(-0.3, 0.36); ctx.lineTo(-0.3, -0.02); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'white';
+      ctx.fillRect(-0.09, 0.08, 0.18, 0.28);
+      return;
+    case 'Generic': // crate
+      ctx.rect(-0.32, -0.28, 0.64, 0.56); ctx.fill();
+      ctx.strokeStyle = 'white'; ctx.lineWidth = 0.07;
+      ctx.beginPath(); ctx.moveTo(-0.32, -0.06); ctx.lineTo(0.32, -0.06); ctx.moveTo(0, -0.28); ctx.lineTo(0, 0.28); ctx.stroke();
+      return;
+    case 'Scenic': // picture frame with mountain
+      ctx.lineWidth = 0.09; ctx.strokeRect(-0.36, -0.28, 0.72, 0.56);
+      ctx.beginPath(); ctx.moveTo(-0.3, 0.22); ctx.lineTo(-0.08, -0.06); ctx.lineTo(0.06, 0.1); ctx.lineTo(0.16, 0); ctx.lineTo(0.3, 0.22); ctx.closePath(); ctx.fill();
+      return;
+    case 'Trail': // flag
+      ctx.lineWidth = 0.09; ctx.moveTo(-0.22, 0.4); ctx.lineTo(-0.22, -0.4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-0.22, -0.38); ctx.lineTo(0.34, -0.2); ctx.lineTo(-0.22, -0.02); ctx.closePath(); ctx.fill();
+      return;
+    case 'Recovery': // hook
+      ctx.lineWidth = 0.1; ctx.moveTo(0.1, -0.38); ctx.lineTo(0.1, 0.12); ctx.arc(-0.06, 0.12, 0.16, 0, Math.PI, false); ctx.stroke();
+      return;
+    case 'EntryPortal':
+    case 'ExitPortal': // arrow through gate
+      ctx.lineWidth = 0.09; ctx.strokeRect(-0.34, -0.34, 0.68, 0.68);
+      ctx.beginPath(); ctx.moveTo(-0.2, 0); ctx.lineTo(0.2, 0); ctx.moveTo(0.04, -0.15); ctx.lineTo(0.2, 0); ctx.lineTo(0.04, 0.15); ctx.stroke();
+      return;
+    case 'Mechanic': // wrench
+      ctx.lineWidth = 0.13; ctx.lineCap = 'round';
+      ctx.moveTo(-0.28, 0.28); ctx.lineTo(0.1, -0.1); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0.16, -0.16, 0.17, Math.PI * 0.25, Math.PI * 1.85); ctx.lineWidth = 0.1; ctx.stroke();
+      ctx.lineCap = 'butt';
+      return;
+  }
+}
 
 export class MapView {
   private ctx: CanvasRenderingContext2D;
@@ -31,7 +80,7 @@ export class MapView {
   private panX = 0;
   private panY = 0;
   private hover: Marker | null = null;
-  dimmed = false;
+  options: ViewOptions = { showRewards: true, hideCollected: false };
   onClick: (m: Marker) => void = () => {};
 
   constructor(private canvas: HTMLCanvasElement, private tooltip: HTMLElement) {
@@ -66,26 +115,31 @@ export class MapView {
 
   setMarkers(markers: Marker[]) {
     this.markers = markers;
+    if (this.hover) this.hover = markers.find((m) => m.itemId === this.hover!.itemId) ?? null;
     this.draw();
+  }
+
+  private get dpr() {
+    return window.devicePixelRatio || 1;
   }
 
   private resize() {
     const r = this.canvas.parentElement!.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    this.canvas.width = Math.round(r.width * dpr);
-    this.canvas.height = Math.round(r.height * dpr);
+    this.canvas.width = Math.round(r.width * this.dpr);
+    this.canvas.height = Math.round(r.height * this.dpr);
     this.canvas.style.width = `${r.width}px`;
     this.canvas.style.height = `${r.height}px`;
     this.draw();
   }
 
-  /** Square map rectangle in canvas pixels. */
+  /** Square map rectangle in canvas pixels (inside the labelled frame). */
   private rect() {
     const w = this.canvas.width;
     const h = this.canvas.height;
-    const base = Math.min(w, h) * 0.96;
+    const frame = 26 * this.dpr;
+    const base = Math.min(w, h) - frame * 2 - 8 * this.dpr;
     const size = base * this.zoom;
-    return { x: (w - size) / 2 + this.panX, y: (h - size) / 2 + this.panY, size };
+    return { x: (w - size) / 2 + this.panX, y: (h - size) / 2 + this.panY, size, frame };
   }
 
   private toScreen(x: number, z: number) {
@@ -97,49 +151,167 @@ export class MapView {
     };
   }
 
+  private visibleRewards(m: Marker): Reward[] {
+    if (!this.options.showRewards) return [];
+    if (this.options.hideCollected && m.progress === 2) return [];
+    return unlockables(m.rewards);
+  }
+
   draw() {
-    const { ctx, canvas } = this;
+    const { ctx, canvas, dpr } = this;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = '#111518';
+    ctx.fillStyle = '#e9e4d6';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     if (!this.area || !this.image) return;
     const r = this.rect();
+
     ctx.imageSmoothingEnabled = true;
-    ctx.globalAlpha = this.dimmed ? 0.35 : 1;
     ctx.drawImage(this.image, r.x, r.y, r.size, r.size);
     if (this.fog) ctx.drawImage(this.fog, r.x, r.y, r.size, r.size);
-    ctx.strokeStyle = '#2b3238';
-    ctx.lineWidth = 2;
+
+    // grid: 8 × 8 cells, crosses at the intersections, like the in-game map
+    const cells = 8;
+    const step = r.size / cells;
+    ctx.strokeStyle = 'rgba(60,60,60,0.55)';
+    ctx.lineWidth = 1.2 * dpr;
+    const arm = 6 * dpr;
+    for (let i = 1; i < cells; i++) {
+      for (let j = 1; j < cells; j++) {
+        const x = r.x + i * step;
+        const y = r.y + j * step;
+        ctx.beginPath();
+        ctx.moveTo(x - arm, y); ctx.lineTo(x + arm, y);
+        ctx.moveTo(x, y - arm); ctx.lineTo(x, y + arm);
+        ctx.stroke();
+      }
+    }
+    ctx.strokeStyle = '#3d3a35';
+    ctx.lineWidth = 1.5 * dpr;
     ctx.strokeRect(r.x, r.y, r.size, r.size);
 
-    const dpr = window.devicePixelRatio || 1;
-    const rad = Math.max(7, Math.min(16, 7 * Math.sqrt(this.zoom))) * dpr;
+    this.drawMarkers(r.size);
+    this.drawFrame(r, step);
+  }
+
+  private drawFrame(r: { x: number; y: number; size: number; frame: number }, step: number) {
+    const { ctx, canvas, dpr } = this;
+    const f = r.frame;
+    // the labelled band hugs the map, but never leaves the canvas when zoomed in
+    const x0 = Math.max(0, r.x - f);
+    const y0 = Math.max(0, r.y - f);
+    const x1 = Math.min(canvas.width, r.x + r.size + f);
+    const y1 = Math.min(canvas.height, r.y + r.size + f);
+    ctx.fillStyle = '#e9e4d6';
+    ctx.fillRect(0, 0, canvas.width, y0);
+    ctx.fillRect(0, y1, canvas.width, canvas.height - y1);
+    ctx.fillRect(0, y0, x0, y1 - y0);
+    ctx.fillRect(x1, y0, canvas.width - x1, y1 - y0);
+    ctx.fillStyle = '#f3eee1';
+    ctx.fillRect(x0, y0, x1 - x0, f);
+    ctx.fillRect(x0, y1 - f, x1 - x0, f);
+    ctx.fillRect(x0, y0, f, y1 - y0);
+    ctx.fillRect(x1 - f, y0, f, y1 - y0);
+    ctx.strokeStyle = '#3d3a35';
+    ctx.lineWidth = 1.2 * dpr;
+    ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, y1 - y0 - 1);
+    ctx.strokeRect(x0 + f, y0 + f, x1 - x0 - 2 * f, y1 - y0 - 2 * f);
+    ctx.fillStyle = '#3d3a35';
+    ctx.font = `${12 * dpr}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    for (let i = 0; i < 8; i++) {
+      const cx = r.x + (i + 0.5) * step;
+      const cy = r.y + (i + 0.5) * step;
+      if (cx > x0 + f && cx < x1 - f) {
+        const letter = String.fromCharCode(65 + i);
+        ctx.fillText(letter, cx, y0 + f / 2);
+        ctx.fillText(letter, cx, y1 - f / 2);
+      }
+      if (cy > y0 + f && cy < y1 - f) {
+        ctx.fillText(String(i + 1), x0 + f / 2, cy);
+        ctx.fillText(String(i + 1), x1 - f / 2, cy);
+      }
+    }
+  }
+
+  private markerRadius(size: number) {
+    return Math.max(9 * this.dpr, Math.min(18 * this.dpr, size / 110));
+  }
+
+  private drawMarkers(size: number) {
+    const { ctx, dpr } = this;
+    const rad = this.markerRadius(size);
+    const tile = rad * 1.7;
+    // reward tiles first, so markers sit on top
+    for (const m of this.markers) {
+      const rewards = this.visibleRewards(m);
+      if (!rewards.length) continue;
+      const { sx, sy } = this.toScreen(m.x, m.z);
+      ctx.globalAlpha = m.progress === 2 ? 0.45 : 1;
+      rewards.forEach((rw, i) => {
+        const x = sx + rad + 3 * dpr + i * (tile + 3 * dpr);
+        const y = sy - tile / 2;
+        ctx.fillStyle = '#f6d44c';
+        ctx.strokeStyle = groupOf(rw).color;
+        ctx.lineWidth = 3 * dpr;
+        ctx.beginPath();
+        ctx.roundRect(x, y, tile, tile, 3 * dpr);
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = `${tile * 0.62}px system-ui, 'Noto Color Emoji', sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#1d1d1d';
+        ctx.fillText(iconOf(rw), x + tile / 2, y + tile / 2 + dpr);
+      });
+      ctx.globalAlpha = 1;
+    }
     for (const m of this.markers) {
       const { sx, sy } = this.toScreen(m.x, m.z);
-      const hovered = m === this.hover;
+      const r = m === this.hover ? rad * 1.2 : rad;
+      ctx.globalAlpha = m.progress === 0 ? 0.8 : 1;
       ctx.beginPath();
-      ctx.arc(sx, sy, hovered ? rad * 1.3 : rad, 0, Math.PI * 2);
-      ctx.fillStyle = m.progress === 0 ? 'rgba(30,34,38,0.85)' : COLORS[m.progress];
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fillStyle = 'white';
+      ctx.shadowColor = 'rgba(0,0,0,0.25)';
+      ctx.shadowBlur = 4 * dpr;
       ctx.fill();
-      ctx.lineWidth = 2 * dpr;
-      ctx.strokeStyle = m.progress === 0 ? COLORS[0] : '#101315';
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 3 * dpr;
+      ctx.strokeStyle = STATE_RING[m.progress];
       ctx.stroke();
-      ctx.fillStyle = m.progress === 0 ? '#d7dde2' : '#101315';
-      ctx.font = `${Math.round(rad * 1.15)}px system-ui, sans-serif`;
-      ctx.fillText(GLYPH[m.category], sx, sy + dpr * 0.5);
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.scale(r * 1.25, r * 1.25);
+      ctx.fillStyle = ctx.strokeStyle = m.progress === 0 ? '#8a8f94' : '#1f1f1f';
+      glyph(ctx, m.category);
+      ctx.restore();
+      if (m.progress === 2) {
+        // check badge
+        const bx = sx + r * 0.75;
+        const by = sy + r * 0.75;
+        ctx.beginPath();
+        ctx.arc(bx, by, r * 0.45, 0, Math.PI * 2);
+        ctx.fillStyle = STATE_RING[2];
+        ctx.fill();
+        ctx.strokeStyle = 'white';
+        ctx.lineWidth = 1.8 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(bx - r * 0.22, by);
+        ctx.lineTo(bx - r * 0.05, by + r * 0.17);
+        ctx.lineTo(bx + r * 0.24, by - r * 0.17);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
     }
-    ctx.globalAlpha = 1;
   }
 
   private hit(ev: MouseEvent): Marker | null {
-    const dpr = window.devicePixelRatio || 1;
     const b = this.canvas.getBoundingClientRect();
-    const px = (ev.clientX - b.left) * dpr;
-    const py = (ev.clientY - b.top) * dpr;
+    const px = (ev.clientX - b.left) * this.dpr;
+    const py = (ev.clientY - b.top) * this.dpr;
     let best: Marker | null = null;
-    let bestD = 14 * dpr;
+    let bestD = this.markerRadius(this.rect().size) * 1.4;
     for (const m of this.markers) {
       const { sx, sy } = this.toScreen(m.x, m.z);
       const d = Math.hypot(sx - px, sy - py);
@@ -151,6 +323,42 @@ export class MapView {
     return best;
   }
 
+  private showTooltip(m: Marker, e: MouseEvent) {
+    const t = this.tooltip;
+    t.replaceChildren();
+    const h = document.createElement('strong');
+    h.textContent = m.title;
+    const sub = document.createElement('div');
+    sub.className = 'tt-sub';
+    sub.textContent = `${CATEGORY_LABEL[m.category]} · ${STATE_LABEL[m.progress]}`;
+    t.append(h, sub);
+    const rewards = m.rewards.filter((r) => !r.repeat);
+    const repeat = m.rewards.filter((r) => r.repeat);
+    if (rewards.length) {
+      const ul = document.createElement('ul');
+      for (const r of rewards) {
+        const li = document.createElement('li');
+        const dot = document.createElement('i');
+        dot.style.background = r.kind === 'money' ? '#c9a227' : groupOf(r).color;
+        li.append(dot, document.createTextNode(describe(r) + (r.hidden ? ' (bonus)' : '')));
+        ul.append(li);
+      }
+      t.append(ul);
+    }
+    if (repeat.length) {
+      const p = document.createElement('div');
+      p.className = 'tt-sub';
+      p.textContent = `Every run: ${repeat.map(describe).join(', ')}`;
+      t.append(p);
+    }
+    const wrap = this.canvas.parentElement!.getBoundingClientRect();
+    t.hidden = false;
+    const x = Math.min(e.offsetX + 16, wrap.width - t.offsetWidth - 8);
+    const y = Math.min(e.offsetY + 16, wrap.height - t.offsetHeight - 8);
+    t.style.left = `${x}px`;
+    t.style.top = `${y}px`;
+  }
+
   private bindInput() {
     const c = this.canvas;
     let drag: { x: number; y: number; px: number; py: number; moved: boolean } | null = null;
@@ -158,21 +366,20 @@ export class MapView {
       drag = { x: e.clientX, y: e.clientY, px: this.panX, py: this.panY, moved: false };
     });
     window.addEventListener('mouseup', (e) => {
-      if (drag && !drag.moved && e.target === c && !this.dimmed) {
+      if (drag && !drag.moved && e.target === c) {
         const m = this.hit(e);
         if (m) this.onClick(m);
       }
       drag = null;
     });
     c.addEventListener('mousemove', (e) => {
-      const dpr = window.devicePixelRatio || 1;
       if (drag) {
         const dx = e.clientX - drag.x;
         const dy = e.clientY - drag.y;
         if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
         if (drag.moved) {
-          this.panX = drag.px + dx * dpr;
-          this.panY = drag.py + dy * dpr;
+          this.panX = drag.px + dx * this.dpr;
+          this.panY = drag.py + dy * this.dpr;
           this.draw();
         }
       }
@@ -181,16 +388,9 @@ export class MapView {
         this.hover = m;
         this.draw();
       }
-      c.style.cursor = m && !this.dimmed ? 'pointer' : drag?.moved ? 'grabbing' : 'grab';
-      if (m) {
-        const state = ['undiscovered', 'discovered', 'completed'][m.progress];
-        this.tooltip.textContent = `${m.label} — ${state}`;
-        this.tooltip.style.left = `${e.offsetX + 14}px`;
-        this.tooltip.style.top = `${e.offsetY + 14}px`;
-        this.tooltip.hidden = false;
-      } else {
-        this.tooltip.hidden = true;
-      }
+      c.style.cursor = m ? 'pointer' : drag?.moved ? 'grabbing' : 'grab';
+      if (m) this.showTooltip(m, e);
+      else this.tooltip.hidden = true;
     });
     c.addEventListener('mouseleave', () => {
       this.tooltip.hidden = true;
@@ -199,14 +399,11 @@ export class MapView {
       'wheel',
       (e) => {
         e.preventDefault();
-        const dpr = window.devicePixelRatio || 1;
         const b = c.getBoundingClientRect();
-        const mx = (e.clientX - b.left) * dpr;
-        const my = (e.clientY - b.top) * dpr;
-        const factor = Math.exp(-e.deltaY * 0.0015);
-        const nz = Math.min(8, Math.max(0.5, this.zoom * factor));
+        const mx = (e.clientX - b.left) * this.dpr;
+        const my = (e.clientY - b.top) * this.dpr;
+        const nz = Math.min(10, Math.max(0.6, this.zoom * Math.exp(-e.deltaY * 0.0015)));
         const k = nz / this.zoom;
-        // keep the point under the cursor fixed
         const cx = c.width / 2 + this.panX;
         const cy = c.height / 2 + this.panY;
         this.panX += (mx - cx) * (1 - k);

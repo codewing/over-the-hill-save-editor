@@ -37,14 +37,26 @@
           <p class="hint" id="write-hint">Open a save first.</p>
           <button id="write" class="primary" disabled>Save to folder</button>
           <button id="download" disabled>Download as .zip</button>
-          <p class="hint">Close the game before writing. If Steam Cloud reports a conflict, keep the <em>local</em> files.</p>
+          <p class="hint">Close the game and <strong>back up your Saves folder</strong> before writing. If Steam Cloud reports a conflict, keep the <em>local</em> files.</p>
         </section>
         <section class="legend">
-          <h2>Legend</h2>
+          <h2>Unlockables</h2>
+          <label class="check"><input type="checkbox" id="show-rewards" checked /> Show unlockables on the map</label>
+          <label class="check"><input type="checkbox" id="hide-collected" /> Hide unlockables of completed points</label>
+          <div id="reward-legend"></div>
+          <p class="hint">Hover a point to see everything it gives, including money and every-run rewards.</p>
+        </section>
+        <section class="legend">
+          <h2>Points</h2>
           <div><i class="dot s0"></i> undiscovered (not in save)</div>
           <div><i class="dot s1"></i> discovered</div>
           <div><i class="dot s2"></i> completed</div>
           <p class="hint">Click a point to cycle its state. Scroll to zoom, drag to pan, double-click to reset the view.</p>
+        </section>
+        <section class="about">
+          <h2>About</h2>
+          <p><strong>Why this tool exists:</strong> I lost my save to the save migration and wanted to see if AI can help me get it back. Turns out it works quite nicely.</p>
+          <p class="warn">This tool will most likely not be maintained (my save works again). <strong>Back up your save folder before using it.</strong></p>
         </section>
       </aside>
       <section class="map-wrap">

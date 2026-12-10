@@ -38,10 +38,16 @@ pub fn side(values: &[f32]) -> usize {
 
 /// Reveal circles around `points` (pairs of grid x, y). Existing reveals are kept.
 pub fn stamp(values: &mut [f32], points: &[f32], clear: f32, fade: f32) {
+    let quads: Vec<f32> = points.chunks_exact(2).flat_map(|p| [p[0], p[1], clear, fade]).collect();
+    stamp_each(values, &quads);
+}
+
+/// Like [`stamp`], with a radius per point: quads of grid x, y, clear radius, fade width.
+pub fn stamp_each(values: &mut [f32], quads: &[f32]) {
     let n = side(values) as i32;
-    let reach = clear + fade;
-    for p in points.chunks_exact(2) {
-        let (cx, cy) = (p[0], p[1]);
+    for p in quads.chunks_exact(4) {
+        let (cx, cy, clear, fade) = (p[0], p[1], p[2], p[3].max(0.001));
+        let reach = clear + fade;
         let y0 = ((cy - reach).floor() as i32).max(0);
         let y1 = ((cy + reach).ceil() as i32).min(n - 1);
         let x0 = ((cx - reach).floor() as i32).max(0);
@@ -69,10 +75,11 @@ pub fn to_rgba(values: &[f32]) -> Vec<u8> {
         for x in 0..n {
             let v = values[src + x].clamp(0.0, 1.0);
             let o = (y * n + x) * 4;
-            out[o] = 14;
-            out[o + 1] = 18;
-            out[o + 2] = 24;
-            out[o + 3] = (v * 175.0) as u8;
+            // paper-coloured haze, like the in-game unexplored map
+            out[o] = 236;
+            out[o + 1] = 232;
+            out[o + 2] = 222;
+            out[o + 3] = (v * 215.0) as u8;
         }
     }
     out
@@ -118,11 +125,19 @@ mod tests {
     }
 
     #[test]
+    fn stamp_each_uses_its_own_radius() {
+        let mut f = blank(128);
+        stamp_each(&mut f, &[20.0, 20.0, 4.0, 2.0, 90.0, 90.0, 20.0, 5.0]);
+        assert_eq!(f[20 * 128 + 26], 1.0);
+        assert_eq!(f[90 * 128 + 109], 0.0);
+    }
+
+    #[test]
     fn rgba_is_flipped() {
         let mut f = blank(2);
         f[0] = 0.0; // south-west cell
         let px = to_rgba(&f);
-        assert_eq!(px[3], 175); // north-west drawn first, fogged
+        assert_eq!(px[3], 215); // north-west drawn first, fogged
         assert_eq!(px[2 * 4 + 3], 0); // south-west on the second row, clear
     }
 }
