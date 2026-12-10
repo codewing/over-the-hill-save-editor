@@ -545,3 +545,22 @@ button.danger {
   margin-top: 6px;
   white-space: normal;
 }
+
+.unlock-by {
+  margin: 4px 0 10px;
+}
+
+button.link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  white-space: normal;
+  text-align: left;
+}
+
+button.link .dot {
+  vertical-align: -1px;
+}

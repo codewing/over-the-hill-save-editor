@@ -27,6 +27,8 @@ export interface Reward {
   kind: 'vehicle' | 'accessory' | 'area' | 'money' | 'other';
   name: string;
   count: number;
+  /** area rewards: the asset name of the area the reward unlocks */
+  asset?: string;
   /** the item's id (vehicles), to look it up in the save's inventory */
   itemId?: number;
   slot?: string;

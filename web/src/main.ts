@@ -19,7 +19,6 @@ interface State {
   origProgress: Map<number, Progress>;
   progress: Map<number, Progress>;
   origUnlocked: Map<number, boolean>;
-  unlocked: Map<number, boolean>;
   /** decoded original fog per area asset (only for files that exist) */
   origFog: Map<string, Float32Array>;
   resetFog: Set<string>;
@@ -66,7 +65,27 @@ function loadImage(src: string): Promise<HTMLCanvasElement> {
 }
 
 const prog = (id: number): Progress => S.progress.get(id) ?? 0;
-const isUnlocked = (a: Area) => S.unlocked.get(a.itemId) ?? false;
+/** The point (a previous map's exit portal) whose reward unlocks an area, by area asset. */
+let unlockers = new Map<string, { area: Area; poi: Area['pois'][number] }>();
+
+function findUnlockers(areas: Area[]) {
+  unlockers = new Map();
+  for (const area of areas)
+    for (const poi of area.pois)
+      for (const rw of poi.rewards) if (rw.kind === 'area' && rw.asset) unlockers.set(rw.asset, { area, poi });
+}
+
+/** A map is unlocked once the portal leading to it is completed; the first map of a region always is. */
+function isUnlocked(a: Area) {
+  if (!S.loaded) return false;
+  const src = unlockers.get(a.asset);
+  return !src || prog(src.poi.itemId) === 2;
+}
+
+async function jumpTo(area: Area, itemId: number) {
+  if (S.current !== area) await selectArea(area);
+  view.focus(itemId);
+}
 
 function areaStats(a: Area) {
   let done = 0;
@@ -129,7 +148,7 @@ function renderAreaList() {
       const st = areaStats(a);
       const b = document.createElement('button');
       b.className = 'area-btn' + (a === S.current ? ' active' : '');
-      const lock = S.loaded && !isUnlocked(a) && st.seen === 0 ? ' 🔒' : '';
+      const lock = S.loaded && !isUnlocked(a) ? ' 🔒' : '';
       const label = document.createElement('span');
       label.textContent = `${a.id} · ${a.name}${lock}`;
       const count = document.createElement('small');
@@ -163,27 +182,39 @@ function renderAreaPanel() {
   h.textContent = `${a.id} · ${a.name}`;
   el.append(h);
 
+  const src = unlockers.get(a.asset);
+  const how = document.createElement('p');
+  how.className = 'unlock-by';
+  if (!src) {
+    how.textContent = 'First map of its region: always unlocked.';
+  } else {
+    const st = prog(src.poi.itemId);
+    how.append(document.createTextNode(S.loaded ? (st === 2 ? 'Unlocked by ' : 'Locked: complete ') : 'Unlocked by '));
+    const link = document.createElement('button');
+    link.className = 'link';
+    link.innerHTML = `<i class="dot s${st}"></i> `;
+    link.append(`${src.poi.title} (${src.area.name})`);
+    link.title = 'Show it on the map';
+    link.onclick = () => void jumpTo(src.area, src.poi.itemId);
+    how.append(link);
+    if (S.loaded && st !== 2) how.append(document.createTextNode(' to unlock it.'));
+  }
+  el.append(how);
+
   if (S.loaded) {
-    const lab = document.createElement('label');
-    lab.className = 'check';
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.checked = isUnlocked(a);
-    cb.onchange = () => {
-      S.unlocked.set(a.itemId, cb.checked);
-      refresh();
-    };
-    lab.append(cb, document.createTextNode(' Map unlocked (unlock entry in the save)'));
-    el.append(lab);
     const lock = document.createElement('button');
     lock.className = 'danger';
-    lock.textContent = S.wiped.has(a.asset) ? 'Map will be locked and wiped on save' : 'Lock map & wipe its progress…';
+    const what = src ? 'Lock map & wipe its progress' : 'Wipe its progress';
+    lock.textContent = S.wiped.has(a.asset) ? 'Map will be wiped on save' : `${what}…`;
     lock.disabled = S.wiped.has(a.asset);
     lock.onclick = () => {
-      if (!confirm(`Remove all progress and the explored fog for ${a.name}, and lock it?`)) return;
+      const msg = src
+        ? `Remove all progress and the explored fog for ${a.name}, and lock it? This also marks "${src.poi.title}" on ${src.area.name} as not completed.`
+        : `Remove all progress and the explored fog for ${a.name}? It stays unlocked, being the first map of its region.`;
+      if (!confirm(msg)) return;
       for (const p of a.pois) S.progress.set(p.itemId, 0);
       if (a.mechanic) S.progress.set(a.mechanic.itemId, 0);
-      S.unlocked.set(a.itemId, false);
+      if (src) S.progress.set(src.poi.itemId, 0);
       S.wiped.add(a.asset);
       refresh();
     };
@@ -252,10 +283,11 @@ function renderMap() {
     banner.textContent = 'Preview mode: import your save to load your progress and export changes.';
     banner.hidden = false;
   } else if (S.wiped.has(a.asset)) {
-    banner.textContent = 'This map will be locked and its progress removed when you save.';
+    banner.textContent = 'This map\'s progress will be removed when you save.';
     banner.hidden = false;
   } else if (!isUnlocked(a)) {
-    banner.textContent = 'No unlock entry for this map in your save yet. Tick "Map unlocked" to add one.';
+    const src = unlockers.get(a.asset)!;
+    banner.textContent = `Locked until "${src.poi.title}" on ${src.area.name} is completed.`;
     banner.hidden = false;
   } else {
     banner.hidden = true;
@@ -340,10 +372,7 @@ function renderVehicles() {
       b.append(own);
     }
     b.title = `${v.name}: reward for ${v.poi.title} (${v.area.name}). Click to show it on the map.`;
-    b.onclick = async () => {
-      if (S.current !== v.area) await selectArea(v.area);
-      view.focus(v.poi.itemId);
-    };
+    b.onclick = () => void jumpTo(v.area, v.poi.itemId);
     list.append(b);
   }
 
@@ -495,10 +524,10 @@ function buildOutput() {
       changes += vehicles.length;
     }
   }
-  // keep the game from starting in a map that was just locked
+  // keep the game from starting in a map that is locked or was just wiped
   const last = S.summary?.lastArea ?? null;
   const lastArea = S.areas.find((a) => a.itemId === last);
-  if (lastArea && S.wiped.has(lastArea.asset)) {
+  if (lastArea && (S.wiped.has(lastArea.asset) || !isUnlocked(lastArea))) {
     const first = S.areas.find((a) => isUnlocked(a) && !S.wiped.has(a.asset));
     if (first) plan.lastArea = first.itemId;
   }
@@ -566,7 +595,6 @@ function adoptSave(loaded: LoadedSave) {
   S.origProgress = new Map(Object.entries(summary.items).map(([id, v]) => [Number(id), v.progress]));
   S.progress = new Map(S.origProgress);
   S.origUnlocked = new Map(Object.entries(summary.areas).map(([id, v]) => [Number(id), v.unlocked]));
-  S.unlocked = new Map(S.origUnlocked);
   S.origFog = new Map();
   S.resetFog = new Set();
   S.wiped = new Set();
@@ -602,6 +630,7 @@ async function main() {
   await init();
   const data: MapsData = await (await fetch('data/maps.json')).json();
   const areas = data.regions.flatMap((r) => r.areas);
+  findUnlockers(areas);
   S = {
     data,
     areas,
@@ -611,7 +640,6 @@ async function main() {
     origProgress: new Map(),
     progress: new Map(),
     origUnlocked: new Map(),
-    unlocked: new Map(),
     origFog: new Map(),
     resetFog: new Set(),
     wiped: new Set(),
