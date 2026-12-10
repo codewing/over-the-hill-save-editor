@@ -3,12 +3,11 @@
  * Each reward gets an icon from its name (rules below), falling back to one per accessory slot.
  */
 import {
-  Axe, Backpack, Bike, Bird, BriefcaseMedical, Cable, CarFront, CarTaxiFront, CircleDot, Clover, Coffee, Columns3,
-  CookingPot, Crown, Drumstick, Fan, Fish, Flame, Footprints, Fuel, Gift, Guitar, Hammer, IceCreamCone, Lamp,
-  Lightbulb, Link, Map as MapIcon, Megaphone, Mountain, MountainSnow, Music, Orbit, Package, PartyPopper, PawPrint,
-  Pickaxe, Plane, RadioTower, RectangleVertical, Rocket, Rows3, Sailboat, Sandwich, Scissors, Shield, ShieldCheck, Shovel,
-  Siren, Skull, Smile, Snowflake, Sparkles, Star, Sword, Tag, Tent, Toilet, TrainFront, TreePine, Volume2, Waves, Wind,
-  Wrench, createElement, type IconNode,
+  Axe, Backpack, Bike, BriefcaseMedical, Cable, CarFront, CarTaxiFront, CircleDot, Clover, Coffee, Columns3,
+  CookingPot, Crown, Fan, Flame, Fuel, Gift, Guitar, Hammer, IceCreamCone, Lamp, Lightbulb, Link,
+  Map as MapIcon, Megaphone, MountainSnow, Package, PartyPopper, PawPrint, Pickaxe, RadioTower,
+  RectangleHorizontal, RectangleVertical, Rocket, Rows3, Sailboat, Sandwich, Scissors, Shield, ShieldCheck, Shovel, Siren, Skull,
+  Sparkles, Sword, Tag, Tent, Toilet, TreePine, Waves, Wind, Wrench, createElement, type IconNode,
 } from 'lucide';
 import type { Reward } from './types';
 
@@ -19,37 +18,24 @@ interface Rule {
   slot?: number;
 }
 
+const ANTENNA = 12;
 const HORN = 14;
 const LIGHTS = 9;
 
-/** First match wins, so the more specific names come first. */
+/**
+ * First match wins, so the more specific names come first. Name rules only where the name
+ * is the item itself (an axe, a canoe), never for a theme or decoration.
+ */
 const RULES: Rule[] = [
-  // horns
-  { slot: HORN, re: /eagle/i, icon: Bird },
-  { slot: HORN, re: /bike/i, icon: Bike },
-  { slot: HORN, re: /ferry|boat/i, icon: Sailboat },
-  { slot: HORN, re: /ice cream/i, icon: IceCreamCone },
-  { slot: HORN, re: /cucaracha/i, icon: Music },
-  { slot: HORN, re: /police|siren/i, icon: Siren },
-  { slot: HORN, re: /chicken/i, icon: Drumstick },
-  { slot: HORN, re: /squeaky/i, icon: Volume2 },
-  { slot: HORN, re: /train/i, icon: TrainFront },
-  { slot: HORN, re: /elk|wildcat|wolf/i, icon: PawPrint },
+  // the icon shows what kind of part it is: an antenna topper or a horn sound stays an antenna / a horn
+  { slot: ANTENNA, re: /./, icon: RadioTower },
+  { slot: HORN, re: /./, icon: Megaphone },
   // lights
   { slot: LIGHTS, re: /beacon/i, icon: Siren },
   { slot: LIGHTS, re: /taxi/i, icon: CarTaxiFront },
-  { slot: LIGHTS, re: /smiley/i, icon: Smile },
   { slot: LIGHTS, re: /air horn/i, icon: Megaphone },
-  // antennas and plushies
-  { re: /lucky charm/i, icon: Clover },
-  { re: /marshmallow/i, icon: Flame },
-  { re: /plane/i, icon: Plane },
-  { re: /snowflake/i, icon: Snowflake },
-  { re: /sushi/i, icon: Fish },
-  { re: /ufo/i, icon: Orbit },
-  { re: /sasquatch/i, icon: Footprints },
-  { re: /star puppy/i, icon: Star },
-  { re: /plushie|puppy|capybara|seal/i, icon: PawPrint },
+  // plushies on the bull bar
+  { re: /plushie/i, icon: PawPrint },
   // everything else, by name
   { re: /spare wheel/i, icon: CircleDot },
   { re: /festive tree/i, icon: TreePine },
@@ -62,10 +48,8 @@ const RULES: Rule[] = [
   { re: /ropes|shackles|tow bar/i, icon: Link },
   { re: /blank plate/i, icon: Tag },
   { re: /toilet/i, icon: Toilet },
-  { re: /flip flop/i, icon: Footprints },
   { re: /mudflaps/i, icon: RectangleVertical },
-  { re: /rock sliders/i, icon: Mountain },
-  { re: /side steps/i, icon: Footprints },
+  { re: /rock sliders|side steps/i, icon: RectangleHorizontal },
   { re: /bush cables/i, icon: Cable },
   { re: /pickaxe|ice picks/i, icon: Pickaxe },
   { re: /axe/i, icon: Axe },
@@ -85,7 +69,6 @@ const RULES: Rule[] = [
   { re: /rear wing/i, icon: Wind },
   { re: /grill/i, icon: Flame },
   { re: /canoe|kayak|surfboard/i, icon: Waves },
-  { re: /fishing boat/i, icon: Fish },
   { re: /boat/i, icon: Sailboat },
   { re: /tent/i, icon: Tent },
   { re: /camping|expedition gear/i, icon: Backpack },
@@ -102,7 +85,7 @@ const RULES: Rule[] = [
 /** By the game's CosmeticType slot. */
 const SLOT_ICONS: Record<number, IconNode> = {
   1: Shield, 2: Package, 3: Wrench, 4: Shield, 5: Link, 6: Fan, 7: Backpack, 8: Package,
-  9: Lightbulb, 10: RectangleVertical, 11: Footprints, 12: RadioTower, 13: Cable, 14: Megaphone,
+  9: Lightbulb, 10: RectangleVertical, 11: RectangleHorizontal, 12: RadioTower, 13: Cable, 14: Megaphone,
 };
 
 /** One icon per reward group (legend). */
