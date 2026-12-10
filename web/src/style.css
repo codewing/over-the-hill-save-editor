@@ -372,3 +372,14 @@ button.danger {
   border: 2px solid;
   border-radius: 4px;
 }
+
+.about .build {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--muted);
+  font-family: ui-monospace, monospace;
+}
+
+.about .build a {
+  color: inherit;
+}
