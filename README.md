@@ -39,8 +39,8 @@ What it changes:
 
 Notes:
 
-- The mechanic is a single save entry shared by every map; its fog is only revealed on maps
-  you have unlocked or have progress on.
+- The mechanic uses one game asset on every map, but the game saves its state per map, under
+  an id derived from the asset's id and the map's (FNV-1a over both, see `per_area_id` in the extractor).
 - Rewards (money, items) for points are granted by the game when you do them, not by this tool.
 
 ## Project layout

@@ -1085,9 +1085,10 @@
      "mechanic": {
       "name": "R1A1_CrazyGuenther",
       "title": "Crazy Günther",
-      "itemId": 2551448454,
+      "itemId": 2409974570,
       "x": -1036.4,
-      "z": -287.8
+      "z": -287.8,
+      "sharedItemId": 2551448454
      }
     },
     {
@@ -2522,9 +2523,10 @@
      "mechanic": {
       "name": "R1A1_CrazyGuenther",
       "title": "Crazy Günther",
-      "itemId": 2551448454,
+      "itemId": 2979770808,
       "x": 680.7,
-      "z": -725.5
+      "z": -725.5,
+      "sharedItemId": 2551448454
      }
     },
     {
@@ -3899,9 +3901,10 @@
      "mechanic": {
       "name": "R1A1_CrazyGuenther",
       "title": "Crazy Günther",
-      "itemId": 2551448454,
+      "itemId": 4118214863,
       "x": -846.4,
-      "z": -1160.0
+      "z": -1160.0,
+      "sharedItemId": 2551448454
      }
     }
    ]
@@ -5653,9 +5656,10 @@
      "mechanic": {
       "name": "R1A1_CrazyGuenther",
       "title": "Crazy Günther",
-      "itemId": 2551448454,
+      "itemId": 1616768917,
       "x": 84.4,
-      "z": -1652.4
+      "z": -1652.4,
+      "sharedItemId": 2551448454
      }
     },
     {
@@ -7357,9 +7361,10 @@
      "mechanic": {
       "name": "R1A1_CrazyGuenther",
       "title": "Crazy Günther",
-      "itemId": 2551448454,
+      "itemId": 1328088932,
       "x": -457.4,
-      "z": 452.5
+      "z": 452.5,
+      "sharedItemId": 2551448454
      }
     }
    ]

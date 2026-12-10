@@ -10,6 +10,7 @@ import glob
 import json
 import os
 import re
+import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -47,6 +48,18 @@ def qmul(a, b):
     x1, y1, z1, w1 = a; x2, y2, z2, w2 = b
     return (w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2, w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2,
             w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2, w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2)
+
+
+def fnv1a32(data):
+    h = 0x811c9dc5
+    for c in data:
+        h = ((h ^ c) * 0x01000193) & 0xffffffff
+    return h
+
+
+def per_area_id(item_id, area_id):
+    """Save id of an item whose info has TrackStatePerArea (the mechanic): FNV-1a over both ids as LE uint32."""
+    return fnv1a32(struct.pack('<II', item_id, area_id))
 
 
 def category(name):
@@ -346,6 +359,7 @@ def main(game, out):
                            'x': round(pos[0], 1), 'z': round(pos[2], 1)}
                     if k == 'info' and is_merchant:
                         rec['title'] = rec['title'] or 'Mechanic'
+                        rec['perArea'] = bool(info.get('TrackStatePerArea'))
                         mechanic = rec
                     elif k == 'areaInfo':
                         area = rec
@@ -362,6 +376,10 @@ def main(game, out):
             minz = min(t['z'] for t in terrains); maxz = max(t['z'] + t['sz'] for t in terrains)
             if mechanic:
                 pois.pop(mechanic['name'], None)
+                # one info asset is shared by every map, but the game saves its state per map
+                if mechanic.pop('perArea'):
+                    mechanic['sharedItemId'] = mechanic['itemId']
+                    mechanic['itemId'] = per_area_id(mechanic['itemId'], area['itemId'])
             prefix = area['name'][:4]
             plist = []
             for p in sorted(pois.values(), key=lambda p: (category(p['name']), int(re.sub(r'\D', '', p['name'][5:]) or 0))):

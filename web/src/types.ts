@@ -50,7 +50,10 @@ export interface Poi {
 export interface Mechanic {
   name: string;
   title: string;
+  /** this map's save id: the game tracks the mechanic per map (see per_area_id in tools/extract_data.py) */
   itemId: number;
+  /** id of the info asset every map's mechanic shares; not used in saves */
+  sharedItemId?: number;
   x: number;
   z: number;
 }

@@ -107,9 +107,7 @@ function fogFor(a: Area): Float32Array {
       for (let j = 0; j <= n; j++) add(x0 + ((x1 - x0) * j) / n, z0 + ((z1 - z0) * j) / n, ROUTE_REVEAL);
     }
   }
-  // the mechanic shares one save entry across all maps: only reveal it on maps that are in use
-  const inUse = isUnlocked(a) || a.pois.some((p) => prog(p.itemId) >= 1);
-  if (a.mechanic && prog(a.mechanic.itemId) >= 1 && inUse) add(a.mechanic.x, a.mechanic.z);
+  if (a.mechanic && prog(a.mechanic.itemId) >= 1) add(a.mechanic.x, a.mechanic.z);
   return stampFog(base, new Float32Array(pts));
 }
 
@@ -179,6 +177,7 @@ function renderAreaPanel() {
     lock.onclick = () => {
       if (!confirm(`Remove all progress and the explored fog for ${a.name}, and lock it?`)) return;
       for (const p of a.pois) S.progress.set(p.itemId, 0);
+      if (a.mechanic) S.progress.set(a.mechanic.itemId, 0);
       S.unlocked.set(a.itemId, false);
       S.wiped.add(a.asset);
       refresh();
@@ -194,7 +193,7 @@ function renderAreaPanel() {
   }
   const rows: [string, number[]][] = [['Everything on this map', a.pois.map((p) => p.itemId)]];
   for (const [c, ids] of cats) rows.push([CATEGORY_LABELS[c], ids]);
-  if (a.mechanic) rows.push(['Mechanic (shared by all maps)', [a.mechanic.itemId]]);
+  if (a.mechanic) rows.push(['Mechanic', [a.mechanic.itemId]]);
 
   for (const [label, ids] of rows) {
     const vals = ids.map(prog);
@@ -300,14 +299,7 @@ function buildOutput() {
   const plan: Plan = { areas: [], items: [] };
   const files = new Map<string, Uint8Array | string | null>();
   let changes = 0;
-  const seenItems = new Set<number>();
   const loaded = S.loaded!;
-
-  const kindOf = new Map<number, string>();
-  for (const a of S.areas) {
-    for (const p of a.pois) kindOf.set(p.itemId, p.kind);
-    if (a.mechanic) kindOf.set(a.mechanic.itemId, 'poi');
-  }
 
   for (const a of S.areas) {
     const unlocked = isUnlocked(a);
@@ -321,7 +313,15 @@ function buildOutput() {
         touched = true;
         changes++;
       }
-      seenItems.add(p.itemId);
+    }
+    if (a.mechanic) {
+      const id = a.mechanic.itemId;
+      const want = prog(id);
+      if (want !== (S.origProgress.get(id) ?? 0)) {
+        plan.items.push({ itemId: id, kind: 'poi', progress: want });
+        touched = true;
+        changes++;
+      }
     }
     if (unlocked) {
       const st = areaStats(a);
@@ -345,17 +345,6 @@ function buildOutput() {
       }
     } else if (orig ? fogDiffers(orig, next) : hasReveal) {
       files.set(path, encodeFog(next));
-      changes++;
-    }
-  }
-  // the mechanic (shared id)
-  for (const a of S.areas) {
-    const m = a.mechanic;
-    if (!m || seenItems.has(m.itemId)) continue;
-    seenItems.add(m.itemId);
-    const want = prog(m.itemId);
-    if (want !== (S.origProgress.get(m.itemId) ?? 0)) {
-      plan.items.push({ itemId: m.itemId, kind: kindOf.get(m.itemId)!, progress: want });
       changes++;
     }
   }
