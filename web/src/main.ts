@@ -2,6 +2,7 @@ import './style.css';
 import init, { applyPlan, blankFog, decodeFog, encodeFog, fogToRgba, stampFog, summarizeSave, Zip } from './pkg/otu_core.js';
 import { buildVectorPaths, IconSheet, MapView, type Marker } from './mapview';
 import { GROUPS } from './rewards';
+import { canvasUrl, loadTexture } from './texture';
 import { canWriteFolders, download, fromFileList, pickFolder, writeToFolder, type LoadedSave } from './saveio';
 import { CATEGORY_LABELS, type Area, type Category, type MapsData, type Plan, type Progress, type SaveSummary, type VectorData } from './types';
 
@@ -32,7 +33,7 @@ interface State {
 
 let S: State;
 let view: MapView;
-const images = new Map<string, HTMLImageElement>();
+const images = new Map<string, Promise<HTMLCanvasElement>>();
 const vectorCache = new Map<string, Promise<ReturnType<typeof buildVectorPaths> | null>>();
 
 function loadVectors(a: Area) {
@@ -48,18 +49,14 @@ function loadVectors(a: Area) {
   return p;
 }
 
-function loadImage(src: string): Promise<HTMLImageElement> {
-  const cached = images.get(src);
-  if (cached) return Promise.resolve(cached);
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      images.set(src, img);
-      resolve(img);
-    };
-    img.onerror = reject;
-    img.src = `data/${src}`;
-  });
+function loadImage(src: string): Promise<HTMLCanvasElement> {
+  let p = images.get(src);
+  if (!p) {
+    p = loadTexture(`data/${src}`);
+    p.catch(() => images.delete(src));
+    images.set(src, p);
+  }
+  return p;
 }
 
 const prog = (id: number): Progress => S.progress.get(id) ?? 0;
@@ -478,8 +475,8 @@ async function main() {
   if (data.icons) {
     const info = data.icons;
     loadImage(info.file)
-      .then((img) => {
-        view.icons = new IconSheet(info, img, `data/${info.file}`);
+      .then(async (img) => {
+        view.icons = new IconSheet(info, img, await canvasUrl(img));
         view.draw();
       })
       .catch(() => {

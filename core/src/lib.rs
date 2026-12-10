@@ -2,6 +2,7 @@
 
 pub mod fog;
 pub mod save;
+pub mod texture;
 pub mod zip;
 
 use wasm_bindgen::prelude::*;
@@ -55,6 +56,13 @@ pub fn stamp_fog(values: &[f32], quads: &[f32]) -> Vec<f32> {
 #[wasm_bindgen(js_name = fogToRgba)]
 pub fn fog_to_rgba(values: &[f32]) -> Vec<u8> {
     fog::to_rgba(values)
+}
+
+/// Decode a block-compressed texture (already un-gzipped) into RGBA pixels.
+/// Width and height are in the file header (bytes 8..16).
+#[wasm_bindgen(js_name = decodeTexture)]
+pub fn decode_texture(bytes: &[u8]) -> Result<Vec<u8>, JsError> {
+    texture::decode(bytes).map(|t| t.rgba).map_err(js_err)
 }
 
 /// Build a stored ZIP from parallel lists of names and file contents.

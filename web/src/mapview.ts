@@ -6,7 +6,7 @@ export class IconSheet {
   readonly canvas: HTMLCanvasElement;
   constructor(
     readonly info: IconSheetInfo,
-    image: HTMLImageElement,
+    image: HTMLCanvasElement,
     readonly url: string,
   ) {
     const c = document.createElement('canvas');
@@ -140,7 +140,7 @@ function glyph(ctx: CanvasRenderingContext2D, cat: Marker['category']) {
 export class MapView {
   private ctx: CanvasRenderingContext2D;
   private area: Area | null = null;
-  private image: HTMLImageElement | null = null;
+  private image: HTMLCanvasElement | null = null;
   private fog: HTMLCanvasElement | null = null;
   private vectors: VectorPaths | null = null;
   icons: IconSheet | null = null;
@@ -163,7 +163,7 @@ export class MapView {
     this.draw();
   }
 
-  setArea(area: Area, image: HTMLImageElement) {
+  setArea(area: Area, image: HTMLCanvasElement) {
     if (this.area?.id !== area.id) {
       this.zoom = 1;
       this.panX = 0;

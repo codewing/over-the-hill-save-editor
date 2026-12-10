@@ -10,20 +10,19 @@ import glob
 import json
 import os
 import re
-import struct
 import sys
-import zlib
 
 sys.path.insert(0, os.path.dirname(__file__))
 from sf import SF  # noqa: E402
 from unitybundle import Bundle  # noqa: E402
 import vectors  # noqa: E402
 import icons  # noqa: E402
+import texture  # noqa: E402
 
 IMG = 2048  # map image size in pixels
 REGIONS = {'R1': 'Canada', 'R2': 'Algeria'}
 WITH_IMAGES = True
-try:  # Pillow is optional: WebP output is ~10x smaller than the built-in PNG writer
+try:  # Pillow is optional: only needed to cut out the item icons
     import PIL  # noqa: F401
     HAVE_PIL = True
 except ImportError:
@@ -49,16 +48,6 @@ def qmul(a, b):
     x1, y1, z1, w1 = a; x2, y2, z2, w2 = b
     return (w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2, w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2,
             w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2, w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2)
-
-
-def png_rgb(path, arr):
-    h, w, _ = arr.shape
-    raw = b''.join(b'\0' + arr[y].tobytes() for y in range(h))
-    def ch(t, b):
-        return struct.pack('>I', len(b)) + t + b + struct.pack('>I', zlib.crc32(t + b))
-    with open(path, 'wb') as f:
-        f.write(b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
-                + ch(b'IDAT', zlib.compress(raw, 9)) + ch(b'IEND', b''))
 
 
 def category(name):
@@ -196,7 +185,8 @@ class IconSheet:
         sheet = Image.new('RGBA', (self.COLUMNS * self.SIZE, rows * self.SIZE), (0, 0, 0, 0))
         for i, img in enumerate(self.images):
             sheet.paste(img, ((i % self.COLUMNS) * self.SIZE, (i // self.COLUMNS) * self.SIZE))
-        sheet.save(path, 'WEBP', lossless=True)
+        import numpy as np
+        texture.save(path, np.asarray(sheet))
         return {'file': os.path.basename(os.path.dirname(path)) + '/' + os.path.basename(path), 'size': self.SIZE, 'columns': self.COLUMNS, 'count': n}
 
 
@@ -464,7 +454,7 @@ def main(game, out):
                 p['category'] = cat
                 p['kind'] = 'objective' if cat in ('Trail', 'Recovery') else 'poi'
                 plist.append(p)
-            img = 'maps/%s.%s' % (area['name'], 'webp' if HAVE_PIL else 'png')
+            img = 'maps/%s.tex' % area['name']
             print('  area', area['name'], 'pois', len(plist), flush=True)
             if WITH_IMAGES:
                 pixels, H, road, wmask = render(terrains, (minx, maxx, minz, maxz), rid)
@@ -474,11 +464,7 @@ def main(game, out):
                 vec = vectors.extract(H, road, wmask)
                 with open(os.path.join(out, 'maps', area['name'] + '.vec.json'), 'w') as vf:
                     json.dump(vec, vf, separators=(',', ':'))
-                if HAVE_PIL:
-                    from PIL import Image
-                    Image.fromarray(pixels, 'RGB').save(os.path.join(out, img), 'WEBP', quality=88, method=6)
-                else:
-                    png_rgb(os.path.join(out, img), pixels)
+                texture.save(os.path.join(out, img), pixels)
             region['areas'].append({
                 'id': prefix, 'asset': area['name'], 'name': area['title'] or area['name'][5:], 'itemId': area['itemId'],
                 'bounds': {'minX': minx, 'maxX': maxx, 'minZ': minz, 'maxZ': maxz},
@@ -490,7 +476,7 @@ def main(game, out):
         files.bundles.remove(bundle)
         files.drop({so_name})
     if ICONS.images:
-        result['icons'] = ICONS.save(os.path.join(out, 'maps', 'icons.webp'))
+        result['icons'] = ICONS.save(os.path.join(out, 'maps', 'icons.tex'))
         print('icons', len(ICONS.images))
     with open(os.path.join(out, 'maps.json'), 'w') as f:
         json.dump(result, f, indent=1, ensure_ascii=False)

@@ -33,7 +33,7 @@
       "minZ": -2000.0,
       "maxZ": 2000.0
      },
-     "image": "maps/R1A1_Valley.webp",
+     "image": "maps/R1A1_Valley.tex",
      "vectors": "maps/R1A1_Valley.vec.json",
      "pois": [
       {
@@ -1131,7 +1131,7 @@
       "minZ": -2000.0,
       "maxZ": 2000.0
      },
-     "image": "maps/R1A2_Wetlands.webp",
+     "image": "maps/R1A2_Wetlands.tex",
      "vectors": "maps/R1A2_Wetlands.vec.json",
      "pois": [
       {
@@ -2600,7 +2600,7 @@
       "minZ": -2000.0,
       "maxZ": 2000.0
      },
-     "image": "maps/R1A3_Ridge.webp",
+     "image": "maps/R1A3_Ridge.tex",
      "vectors": "maps/R1A3_Ridge.vec.json",
      "pois": [
       {
@@ -4013,7 +4013,7 @@
       "minZ": -2000.0,
       "maxZ": 2000.0
      },
-     "image": "maps/R2A1_Desert.webp",
+     "image": "maps/R2A1_Desert.tex",
      "vectors": "maps/R2A1_Desert.vec.json",
      "pois": [
       {
@@ -5797,7 +5797,7 @@
       "minZ": -2000.0,
       "maxZ": 2000.0
      },
-     "image": "maps/R2A2_Canyon.webp",
+     "image": "maps/R2A2_Canyon.tex",
      "vectors": "maps/R2A2_Canyon.vec.json",
      "pois": [
       {
@@ -7526,7 +7526,7 @@
   }
  ],
  "icons": {
-  "file": "maps/icons.webp",
+  "file": "maps/icons.tex",
   "size": 64,
   "columns": 16,
   "count": 160
