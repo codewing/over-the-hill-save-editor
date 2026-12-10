@@ -81,7 +81,7 @@ they stay crisp at any zoom: contour lines every 10 m / 50 m (traced with contou
 centrelines (road paint layers, thinned and traced, see `tools/vectors.py`).
 Unlockable icons are cut from the game's DXT5 sprite atlases (the same icons the mechanic's shop
 shows) into `maps/icons.tex` (see `tools/icons.py`).
-Needs Python 3.10+, numpy, scipy and contourpy (comes with matplotlib); Pillow is optional (needed for the item icons). Images are stored as gzipped BC1/BC3 block-compressed textures (`.tex`, see `tools/texture.py`) and decoded by the WebAssembly core. Map bounds are taken from the terrain tiles; the 512×512 fog grid spans the same area.
+Needs Python 3.10+, numpy, scipy and contourpy (comes with matplotlib); Pillow is optional (needed for the item icons and small map images). Images are stored as `.tex` files (see `tools/texture.py`): map images as packed WebP, the icon sheet as a gzipped BC3 block-compressed texture decoded by the WebAssembly core. Map bounds are taken from the terrain tiles; the 512×512 fog grid spans the same area.
 
 ## File formats (as far as this tool needs them)
 

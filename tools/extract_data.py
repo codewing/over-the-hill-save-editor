@@ -22,7 +22,7 @@ import texture  # noqa: E402
 IMG = 2048  # map image size in pixels
 REGIONS = {'R1': 'Canada', 'R2': 'Algeria'}
 WITH_IMAGES = True
-try:  # Pillow is optional: only needed to cut out the item icons
+try:  # Pillow is optional: needed for the item icons and the small (WebP-packed) map images
     import PIL  # noqa: F401
     HAVE_PIL = True
 except ImportError:
@@ -464,7 +464,10 @@ def main(game, out):
                 vec = vectors.extract(H, road, wmask)
                 with open(os.path.join(out, 'maps', area['name'] + '.vec.json'), 'w') as vf:
                     json.dump(vec, vf, separators=(',', ':'))
-                texture.save(os.path.join(out, img), pixels)
+                if HAVE_PIL:
+                    texture.save_packed(os.path.join(out, img), pixels)
+                else:
+                    texture.save(os.path.join(out, img), pixels)
             region['areas'].append({
                 'id': prefix, 'asset': area['name'], 'name': area['title'] or area['name'][5:], 'itemId': area['itemId'],
                 'bounds': {'minX': minx, 'maxX': maxx, 'minZ': minz, 'maxZ': maxz},

@@ -1,6 +1,7 @@
 //! Decoder for the app's block-compressed textures (see tools/texture.py).
 //!
-//! Layout: `OTHT`, u8 version, u8 format (1 = BC1, 3 = BC3), u16 reserved,
+//! Layout: `OTHT`, u8 version, u8 format (1 = BC1, 3 = BC3; 2 = packed WebP,
+//! handled in web/src/texture.ts), u16 reserved,
 //! u32 width, u32 height, then 4×4 blocks row by row from the top.
 //! (The gzip wrapper is removed in the browser before this is called.)
 

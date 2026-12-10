@@ -1,13 +1,15 @@
-"""Block-compressed textures (BC1 / BC3, the GPU "DXT" formats), gzipped.
+"""Image files of the app (`.tex`): block-compressed textures (BC1 / BC3) or packed WebP.
 
-File layout (before gzip), all little endian:
+File layout, all little endian:
     magic  b'OTHT'
     u8     version (1)
-    u8     format: 1 = BC1 (RGB), 3 = BC3 (RGBA)
+    u8     format: 1 = BC1 (RGB), 3 = BC3 (RGBA), 2 = packed image
     u16    reserved
     u32    width, u32 height (multiples of 4)
-    blocks 4×4 pixel blocks, row by row from the top
-The web app decodes these in the WebAssembly core (core/src/texture.rs).
+    data   BC1/BC3: 4×4 pixel blocks, row by row from the top (whole file gzipped);
+           packed: a WebP image XORed with `keystream()` (not gzipped)
+BC1/BC3 are decoded in the WebAssembly core (core/src/texture.rs),
+packed images by the browser after unpacking (web/src/texture.ts).
 """
 import gzip
 import struct
@@ -15,7 +17,20 @@ import struct
 import numpy as np
 
 BC1 = 1
+PACKED = 2
 BC3 = 3
+
+
+def keystream(n):
+    """xorshift32 bytes, seed 0x9E3779B9 (mirrored in web/src/texture.ts)."""
+    out = bytearray(n)
+    x = 0x9E3779B9
+    for i in range(n):
+        x ^= (x << 13) & 0xFFFFFFFF
+        x ^= x >> 17
+        x ^= (x << 5) & 0xFFFFFFFF
+        out[i] = x & 255
+    return bytes(out)
 
 
 def _blocks(img):
@@ -95,6 +110,22 @@ def encode(img):
         fmt, data = BC3, np.concatenate([_alpha_blocks(b[:, :, 3]), _color_blocks(b[:, :, :3])], 1)
     raw = b'OTHT' + struct.pack('<BBHII', 1, fmt, 0, w, h) + data.tobytes()
     return gzip.compress(raw, 9, mtime=0)
+
+
+def encode_packed(img, quality=88):
+    """Pack an (h, w, 3) RGB image as a lossy WebP (much smaller than BC1 for photos/relief maps)."""
+    import io
+    from PIL import Image
+    h, w = img.shape[:2]
+    buf = io.BytesIO()
+    Image.fromarray(img).save(buf, 'WEBP', quality=quality, method=6)
+    data = np.frombuffer(buf.getvalue(), np.uint8) ^ np.frombuffer(keystream(buf.tell()), np.uint8)
+    return b'OTHT' + struct.pack('<BBHII', 1, PACKED, 0, w, h) + data.tobytes()
+
+
+def save_packed(path, img, quality=88):
+    with open(path, 'wb') as f:
+        f.write(encode_packed(img, quality))
 
 
 def save(path, img):
