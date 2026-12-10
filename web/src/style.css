@@ -355,3 +355,20 @@ button.danger {
   border-color: #6b3434;
   color: #f0b4b4;
 }
+
+.item-icon {
+  display: inline-block;
+  font-style: normal;
+}
+
+.tooltip .tt-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  background: #f6d44c;
+  border: 2px solid;
+  border-radius: 4px;
+}

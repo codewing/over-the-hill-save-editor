@@ -1,7 +1,16 @@
 /** Shape of public/data/maps.json, produced by tools/extract_data.py. */
+export interface IconSheetInfo {
+  file: string;
+  size: number;
+  columns: number;
+  count: number;
+}
+
 export interface MapsData {
   fogResolution: number;
   regions: Region[];
+  /** the game's item icons, white on transparent, in a grid */
+  icons?: IconSheetInfo;
 }
 
 export interface Region {
@@ -29,6 +38,8 @@ export interface Reward {
   hidden?: boolean;
   /** granted every time (trails, recoveries) */
   repeat?: boolean;
+  /** index into the icon sheet (MapsData.icons) */
+  icon?: number;
 }
 
 export interface Poi {

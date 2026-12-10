@@ -79,6 +79,8 @@ from the terrain: a raster base (heightmap hillshade, vegetation from tree densi
 terrain paint layers) plus vector layers in `maps/<Map>.vec.json` that the app draws as paths, so
 they stay crisp at any zoom: contour lines every 10 m / 50 m (traced with contourpy) and track
 centrelines (road paint layers, thinned and traced, see `tools/vectors.py`).
+Unlockable icons are cut from the game's DXT5 sprite atlases (the same icons the mechanic's shop
+shows) into `maps/icons.webp` (see `tools/icons.py`).
 Needs Python 3.10+, numpy, scipy and contourpy (comes with matplotlib); Pillow is optional (WebP). Map bounds are taken from the terrain tiles; the 512×512 fog grid spans the same area.
 
 ## File formats (as far as this tool needs them)

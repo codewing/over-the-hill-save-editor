@@ -77,6 +77,14 @@ class Bundle:
 
     def read_node(self, name):
         off, sz, _ = next(n for n in self.nodes if n[2] == name)
+        return self._read(off, sz)
+
+    def read_range(self, name, start, size):
+        """Read `size` bytes at `start` inside node `name` (e.g. a texture in a .resS file)."""
+        off, sz, _ = next(n for n in self.nodes if n[2] == name)
+        return self._read(off + start, min(size, sz - start))
+
+    def _read(self, off, sz):
         out = bytearray()
         for p, u, fp, c, fl in self.blocks:
             if p + u <= off or p >= off + sz:

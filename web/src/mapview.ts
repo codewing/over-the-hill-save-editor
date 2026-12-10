@@ -1,5 +1,46 @@
 import { describe, groupOf, iconOf, unlockables } from './rewards';
-import type { Area, Category, Progress, Reward, VectorData } from './types';
+import type { Area, Category, IconSheetInfo, Progress, Reward, VectorData } from './types';
+
+/** The game's item icons, tinted dark once so they can be drawn on the yellow tiles. */
+export class IconSheet {
+  readonly canvas: HTMLCanvasElement;
+  constructor(
+    readonly info: IconSheetInfo,
+    image: HTMLImageElement,
+    readonly url: string,
+  ) {
+    const c = document.createElement('canvas');
+    c.width = image.width;
+    c.height = image.height;
+    const g = c.getContext('2d')!;
+    g.drawImage(image, 0, 0);
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = '#1d1d1d';
+    g.fillRect(0, 0, c.width, c.height);
+    this.canvas = c;
+  }
+
+  rect(i: number) {
+    const { size, columns } = this.info;
+    return { x: (i % columns) * size, y: Math.floor(i / columns) * size, size };
+  }
+
+  /** An element showing icon i via a CSS mask, coloured by `color`. */
+  element(i: number, px: number, color = '#1d1d1d'): HTMLElement {
+    const { size, columns, count } = this.info;
+    const rows = Math.ceil(count / columns);
+    const k = px / size;
+    const r = this.rect(i);
+    const el = document.createElement('i');
+    el.className = 'item-icon';
+    el.style.width = el.style.height = `${px}px`;
+    el.style.background = color;
+    const mask = `url(${this.url}) ${-r.x * k}px ${-r.y * k}px / ${columns * size * k}px ${rows * size * k}px no-repeat`;
+    el.style.setProperty('mask', mask);
+    el.style.setProperty('-webkit-mask', mask);
+    return el;
+  }
+}
 
 interface VectorPaths {
   size: number;
@@ -102,6 +143,7 @@ export class MapView {
   private image: HTMLImageElement | null = null;
   private fog: HTMLCanvasElement | null = null;
   private vectors: VectorPaths | null = null;
+  icons: IconSheet | null = null;
   private markers: Marker[] = [];
   private zoom = 1;
   private panX = 0;
@@ -320,11 +362,17 @@ export class MapView {
         ctx.roundRect(x, y, tile, tile, 3 * dpr);
         ctx.fill();
         ctx.stroke();
-        ctx.font = `${tile * 0.62}px system-ui, 'Noto Color Emoji', sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#1d1d1d';
-        ctx.fillText(iconOf(rw), x + tile / 2, y + tile / 2 + dpr);
+        if (this.icons && rw.icon !== undefined) {
+          const ir = this.icons.rect(rw.icon);
+          const pad = tile * 0.1;
+          ctx.drawImage(this.icons.canvas, ir.x, ir.y, ir.size, ir.size, x + pad, y + pad, tile - 2 * pad, tile - 2 * pad);
+        } else {
+          ctx.font = `${tile * 0.62}px system-ui, 'Noto Color Emoji', sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#1d1d1d';
+          ctx.fillText(iconOf(rw), x + tile / 2, y + tile / 2 + dpr);
+        }
       });
       ctx.globalAlpha = 1;
     }
@@ -400,9 +448,18 @@ export class MapView {
       const ul = document.createElement('ul');
       for (const r of rewards) {
         const li = document.createElement('li');
-        const dot = document.createElement('i');
-        dot.style.background = r.kind === 'money' ? '#c9a227' : groupOf(r).color;
-        li.append(dot, document.createTextNode(describe(r) + (r.hidden ? ' (bonus)' : '')));
+        const color = r.kind === 'money' ? '#c9a227' : groupOf(r).color;
+        let mark: HTMLElement;
+        if (this.icons && r.icon !== undefined) {
+          mark = document.createElement('span');
+          mark.className = 'tt-tile';
+          mark.style.borderColor = color;
+          mark.append(this.icons.element(r.icon, 18));
+        } else {
+          mark = document.createElement('i');
+          mark.style.background = color;
+        }
+        li.append(mark, document.createTextNode(describe(r) + (r.hidden ? ' (bonus)' : '')));
         ul.append(li);
       }
       t.append(ul);
