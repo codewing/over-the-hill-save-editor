@@ -149,6 +149,11 @@ export class MapView {
   private panX = 0;
   private panY = 0;
   private hover: Marker | null = null;
+  /** terrain layer (image, contours, tracks, fog) rendered for the current zoom; moved around while panning */
+  private layer: { canvas: HTMLCanvasElement; zoom: number; version: number; x: number; y: number } | null = null;
+  private layerVersion = 0;
+  private layerTimer = 0;
+  private frame = 0;
   options: ViewOptions = { showRewards: true, hideCollected: false };
   onClick: (m: Marker) => void = () => {};
 
@@ -160,6 +165,7 @@ export class MapView {
 
   setVectors(v: VectorPaths | null) {
     this.vectors = v;
+    this.layerVersion++;
     this.draw();
   }
 
@@ -171,6 +177,7 @@ export class MapView {
     }
     this.area = area;
     this.image = image;
+    this.layerVersion++;
     this.hover = null;
     this.tooltip.hidden = true;
     this.draw();
@@ -186,6 +193,7 @@ export class MapView {
       c.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(rgba), size, size), 0, 0);
       this.fog = c;
     }
+    this.layerVersion++;
     this.draw();
   }
 
@@ -205,7 +213,8 @@ export class MapView {
     this.canvas.height = Math.round(r.height * this.dpr);
     this.canvas.style.width = `${r.width}px`;
     this.canvas.style.height = `${r.height}px`;
-    this.draw();
+    this.layerVersion++;
+    this.render(); // right away, so the canvas never shows up blank after a resize
   }
 
   /** Square map rectangle in canvas pixels (inside the labelled frame). */
@@ -233,7 +242,70 @@ export class MapView {
     return unlockables(m.rewards);
   }
 
+  /** Request a redraw; several requests within one frame are drawn once. */
   draw() {
+    if (!this.frame) this.frame = requestAnimationFrame(() => this.render());
+  }
+
+  /**
+   * Draw the terrain layer for the current zoom into an offscreen canvas that covers the
+   * visible part of the map plus a margin, so panning only has to copy it.
+   */
+  private buildLayer(r: { x: number; y: number; size: number }) {
+    const { canvas } = this;
+    const mx = canvas.width * 0.25;
+    const my = canvas.height * 0.25;
+    // cached region, in pixels relative to the map's top-left corner
+    const x0 = Math.floor(Math.max(0, -r.x - mx));
+    const y0 = Math.floor(Math.max(0, -r.y - my));
+    const x1 = Math.ceil(Math.min(r.size, canvas.width - r.x + mx));
+    const y1 = Math.ceil(Math.min(r.size, canvas.height - r.y + my));
+    const c = this.layer?.canvas ?? document.createElement('canvas');
+    c.width = Math.max(1, x1 - x0);
+    c.height = Math.max(1, y1 - y0);
+    const g = c.getContext('2d')!;
+    g.imageSmoothingEnabled = true;
+    const local = { x: -x0, y: -y0, size: r.size };
+    g.drawImage(this.image!, local.x, local.y, r.size, r.size);
+    this.drawVectors(g, local);
+    if (this.fog) g.drawImage(this.fog, local.x, local.y, r.size, r.size);
+    this.layer = { canvas: c, zoom: this.zoom, version: this.layerVersion, x: x0, y: y0 };
+  }
+
+  private drawLayer(r: { x: number; y: number; size: number }) {
+    const { ctx, canvas } = this;
+    let L = this.layer;
+    const stretch = L ? this.zoom / L.zoom : 1;
+    if (!L || L.version !== this.layerVersion || stretch > 1.25 || stretch < 0.8) {
+      this.buildLayer(r);
+      L = this.layer!;
+    } else if (L.zoom !== this.zoom) {
+      // zooming: stretch the cached layer now, render it sharp once the wheel stops
+      clearTimeout(this.layerTimer);
+      this.layerTimer = window.setTimeout(() => {
+        this.layerVersion++;
+        this.draw();
+      }, 120);
+      const k = this.zoom / L.zoom;
+      ctx.drawImage(L.canvas, r.x + L.x * k, r.y + L.y * k, L.canvas.width * k, L.canvas.height * k);
+      return;
+    } else {
+      // panned outside the cached region (only where the map actually is)?
+      const vx0 = Math.max(0, -r.x);
+      const vy0 = Math.max(0, -r.y);
+      const vx1 = Math.min(r.size, canvas.width - r.x);
+      const vy1 = Math.min(r.size, canvas.height - r.y);
+      if (vx0 < L.x || vy0 < L.y || vx1 > L.x + L.canvas.width || vy1 > L.y + L.canvas.height) {
+        this.buildLayer(r);
+        L = this.layer!;
+      }
+    }
+    ctx.drawImage(L.canvas, Math.round(r.x + L.x), Math.round(r.y + L.y));
+  }
+
+  private render() {
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
     const { ctx, canvas, dpr } = this;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#e9e4d6';
@@ -241,10 +313,7 @@ export class MapView {
     if (!this.area || !this.image) return;
     const r = this.rect();
 
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(this.image, r.x, r.y, r.size, r.size);
-    this.drawVectors(r);
-    if (this.fog) ctx.drawImage(this.fog, r.x, r.y, r.size, r.size);
+    this.drawLayer(r);
 
     // grid: 8 × 8 cells, crosses at the intersections, like the in-game map
     const cells = 8;
@@ -271,10 +340,10 @@ export class MapView {
   }
 
   /** Contours and tracks as real paths, so they stay crisp at any zoom. */
-  private drawVectors(r: { x: number; y: number; size: number }) {
+  private drawVectors(ctx: CanvasRenderingContext2D, r: { x: number; y: number; size: number }) {
     const v = this.vectors;
     if (!v) return;
-    const { ctx, dpr } = this;
+    const { dpr } = this;
     const k = r.size / v.size; // screen px per map px
     ctx.save();
     ctx.translate(r.x, r.y);

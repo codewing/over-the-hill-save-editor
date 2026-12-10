@@ -112,7 +112,7 @@ def encode(img):
     return gzip.compress(raw, 9, mtime=0)
 
 
-def encode_packed(img, quality=88):
+def encode_packed(img, quality=80):
     """Pack an (h, w, 3) RGB image as a lossy WebP (much smaller than BC1 for photos/relief maps)."""
     import io
     from PIL import Image
@@ -123,7 +123,7 @@ def encode_packed(img, quality=88):
     return b'OTHT' + struct.pack('<BBHII', 1, PACKED, 0, w, h) + data.tobytes()
 
 
-def save_packed(path, img, quality=88):
+def save_packed(path, img, quality=80):
     with open(path, 'wb') as f:
         f.write(encode_packed(img, quality))
 
