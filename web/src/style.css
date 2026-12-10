@@ -457,3 +457,71 @@ button.danger {
 .legend .tile {
   flex: none;
 }
+
+.money {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.money input {
+  width: 9em;
+  padding: 4px 6px;
+  font: inherit;
+  text-align: right;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--btn);
+}
+
+#vehicles {
+  margin-top: 10px;
+}
+
+#vehicles summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+#vehicles summary small {
+  color: var(--muted);
+  font-weight: normal;
+}
+
+#vehicles #vehicle-list {
+  display: block;
+}
+
+#vehicles h3 {
+  margin: 10px 0 4px;
+}
+
+.vehicle-btn {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 8px;
+  width: 100%;
+  margin-bottom: 3px;
+  text-align: left;
+}
+
+.vehicle-btn.here {
+  border-color: var(--accent);
+}
+
+.vehicle-btn small {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.vehicle-btn .owned {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.vehicle-btn .owned.yes {
+  color: var(--accent);
+}

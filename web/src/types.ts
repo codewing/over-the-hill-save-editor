@@ -1,6 +1,8 @@
 /** Shape of public/data/maps.json, produced by tools/extract_data.py. */
 export interface MapsData {
   fogResolution: number;
+  /** item id of the currency (Pebbles) in the save's Inventory.Items */
+  moneyItemId?: number;
   regions: Region[];
 }
 
@@ -23,6 +25,8 @@ export interface Reward {
   kind: 'vehicle' | 'accessory' | 'area' | 'money' | 'other';
   name: string;
   count: number;
+  /** the item's id (vehicles), to look it up in the save's inventory */
+  itemId?: number;
   slot?: string;
   slotId?: number;
   /** granted together with the visible reward (e.g. the bed variant of a roof part) */
@@ -79,12 +83,15 @@ export interface SaveSummary {
   lastArea: number | null;
   areas: Record<string, { unlocked: boolean; completionRate: number }>;
   items: Record<string, { progress: Progress; kind: string }>;
+  /** Inventory.Items (vehicles, parts, money) by item id: their count */
+  owned: Record<string, number>;
 }
 
 export interface Plan {
   areas: { itemId: number; unlocked: boolean; completionRate?: number }[];
   items: { itemId: number; kind: string; progress: Progress }[];
   lastArea?: number;
+  counts?: { itemId: number; count: number }[];
 }
 
 export const CATEGORY_LABELS: Record<Category, string> = {

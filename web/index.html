@@ -18,6 +18,10 @@
     </header>
     <main class="layout">
       <aside class="sidebar">
+        <section id="profile-panel" hidden>
+          <h2>Profile</h2>
+          <label class="money">Pebbles <input type="number" id="money" min="0" step="1" /></label>
+        </section>
         <section>
           <h2>Maps</h2>
           <div id="area-list"></div>
@@ -35,6 +39,11 @@
           <label class="check"><input type="checkbox" id="show-rewards" checked /> Show unlockables on the map</label>
           <label class="check"><input type="checkbox" id="hide-collected" /> Hide unlockables of completed points</label>
           <div id="reward-legend"></div>
+          <details id="vehicles">
+            <summary>Vehicles from trails <small id="vehicles-count"></small></summary>
+            <div id="vehicle-list"></div>
+            <p class="hint">Click a vehicle to jump to its trail, then click the trail on the map to change its state. The game gives you the vehicle when you finish the trail; marking it completed here does not.</p>
+          </details>
           <p class="hint">Hover a point to see everything it gives, including money and every-run rewards.</p>
         </section>
         <section class="legend">

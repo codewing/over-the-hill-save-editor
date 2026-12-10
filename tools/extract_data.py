@@ -139,7 +139,7 @@ def describe_item(files, f, o, strings):
         ct = v['CosmeticType']
         d = {'kind': 'accessory', 'name': title, 'slot': SLOTS.get(ct, 'Part'), 'slotId': ct}
     elif 'CountryCode' in v:
-        d = {'kind': 'vehicle', 'name': title}
+        d = {'kind': 'vehicle', 'name': title, 'itemId': v['ItemId']}
     elif 'sceneReference' in v:
         return {'kind': 'area', 'name': title, 'asset': name}
     elif name == 'Money':
@@ -169,6 +169,18 @@ def rewards_of(files, f, info, strings):
                     d['repeat'] = True
                 out.append(d)
     return out
+
+
+def money_item_id(so):
+    """Item id of the currency (Pebbles), whose count sits in the save's Inventory.Items."""
+    for o in so.objects:
+        t = so.types[o[3]]
+        if t.classID != 114 or not any(x[2] == 'Price' for x in t.nodes if x[0] == 1):
+            continue
+        v = so.read(o)
+        if v.get('m_Name') == 'Money':
+            return v['ItemId']
+    return None
 
 
 # ---------------------------------------------------------------- map image
@@ -261,7 +273,8 @@ def main(game, out):
     files.add_bundle(so_bundle)
     so_name = next(n[2] for n in so_bundle.nodes if '.' not in n[2])
 
-    result = {'version': 3, 'fogResolution': 512, 'slots': SLOTS, 'regions': []}
+    result = {'version': 3, 'fogResolution': 512, 'slots': SLOTS, 'moneyItemId': money_item_id(files.get(so_name)),
+              'regions': []}
     for rid, rname in REGIONS.items():
         bpath = glob.glob(os.path.join(aa, 'r%s_%s_scenes_all_*.bundle' % (rid[1:], rname.lower())))[0]
         bundle = Bundle(bpath)

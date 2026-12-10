@@ -108,6 +108,8 @@ export class MapView {
   private panX = 0;
   private panY = 0;
   private hover: Marker | null = null;
+  /** marker that was jumped to from the sidebar: pulses until this time */
+  private flash: { itemId: number; until: number } | null = null;
   /** terrain layer (image, contours, tracks, fog) rendered for the current zoom; moved around while panning */
   private layer: { canvas: HTMLCanvasElement; zoom: number; version: number; x: number; y: number } | null = null;
   private layerVersion = 0;
@@ -152,6 +154,20 @@ export class MapView {
       c.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(rgba), size, size), 0, 0);
       this.fog = c;
     }
+    this.layerVersion++;
+    this.draw();
+  }
+
+  /** Zoom in on a marker, centre it and make it pulse for a moment. */
+  focus(itemId: number) {
+    const m = this.markers.find((k) => k.itemId === itemId);
+    if (!this.area || !m) return;
+    const b = this.area.bounds;
+    this.zoom = 3;
+    const size = this.rect().size;
+    this.panX = size * (0.5 - (m.x - b.minX) / (b.maxX - b.minX));
+    this.panY = size * (0.5 - (b.maxZ - m.z) / (b.maxZ - b.minZ));
+    this.flash = { itemId, until: performance.now() + 2600 };
     this.layerVersion++;
     this.draw();
   }
@@ -298,7 +314,31 @@ export class MapView {
     ctx.strokeRect(r.x, r.y, r.size, r.size);
 
     this.drawMarkers(r.size);
+    this.drawFlash();
     this.drawFrame(r, step);
+  }
+
+  private drawFlash() {
+    const f = this.flash;
+    if (!f) return;
+    const left = f.until - performance.now();
+    const m = this.markers.find((k) => k.itemId === f.itemId);
+    if (left <= 0 || !m) {
+      this.flash = null;
+      return;
+    }
+    const { ctx, dpr } = this;
+    const { sx, sy } = this.toScreen(m.x, m.z);
+    const t = (performance.now() % 900) / 900; // one ripple every 0.9 s
+    ctx.save();
+    ctx.globalAlpha = (1 - t) * Math.min(1, left / 400);
+    ctx.strokeStyle = '#d6336c';
+    ctx.lineWidth = 4 * dpr;
+    ctx.beginPath();
+    ctx.arc(sx, sy, (14 + 34 * t) * dpr, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    this.draw(); // keep animating
   }
 
   /** Contours and tracks as real paths, so they stay crisp at any zoom. */

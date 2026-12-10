@@ -30,6 +30,9 @@ interface State {
   showFog: boolean;
   showRewards: boolean;
   hideCollected: boolean;
+  /** Pebbles: as in the save, and as edited (null when the save has none / no save) */
+  origMoney: number | null;
+  money: number | null;
 }
 
 let S: State;
@@ -257,6 +260,70 @@ function renderMap() {
   }
 }
 
+interface VehicleSource {
+  area: Area;
+  poi: Area['pois'][number];
+  name: string;
+  itemId?: number;
+}
+
+function vehicleSources(): VehicleSource[] {
+  const out: VehicleSource[] = [];
+  for (const area of S.areas)
+    for (const poi of area.pois)
+      for (const rw of poi.rewards)
+        if (rw.kind === 'vehicle' && !rw.hidden) out.push({ area, poi, name: rw.name, itemId: rw.itemId });
+  return out;
+}
+
+const owns = (itemId?: number) => itemId !== undefined && (S.summary?.owned[itemId] ?? 0) > 0;
+
+function renderVehicles() {
+  const list = $('vehicle-list');
+  list.innerHTML = '';
+  const all = vehicleSources();
+  const done = all.filter((v) => prog(v.poi.itemId) === 2).length;
+  const owned = all.filter((v) => owns(v.itemId)).length;
+  $('vehicles-count').textContent = S.loaded ? `${done}/${all.length} trails done · ${owned} owned` : `${all.length}`;
+  let lastArea: Area | null = null;
+  for (const v of all) {
+    if (v.area !== lastArea) {
+      lastArea = v.area;
+      const h = document.createElement('h3');
+      h.textContent = v.area.name;
+      list.append(h);
+    }
+    const b = document.createElement('button');
+    b.className = 'vehicle-btn' + (v.area === S.current ? ' here' : '');
+    const dot = document.createElement('i');
+    dot.className = `dot s${prog(v.poi.itemId)}`;
+    const name = document.createElement('span');
+    name.className = 'v-name';
+    name.textContent = v.name;
+    const trail = document.createElement('small');
+    trail.textContent = v.poi.title || v.poi.name;
+    b.append(dot, name, trail);
+    if (S.loaded) {
+      const own = document.createElement('small');
+      own.className = 'owned' + (owns(v.itemId) ? ' yes' : '');
+      own.textContent = owns(v.itemId) ? 'owned' : 'not owned';
+      b.append(own);
+    }
+    b.title = `${v.name}: reward for ${v.poi.title} (${v.area.name}). Click to show it on the map.`;
+    b.onclick = async () => {
+      if (S.current !== v.area) await selectArea(v.area);
+      view.focus(v.poi.itemId);
+    };
+    list.append(b);
+  }
+}
+
+function renderProfile() {
+  $('profile-panel').hidden = !S.loaded || S.origMoney === null;
+  const input = $('money') as HTMLInputElement;
+  if (document.activeElement !== input) input.value = String(S.money ?? '');
+}
+
 function renderExportButton() {
   const b = $('export') as HTMLButtonElement;
   if (!S.loaded) {
@@ -275,6 +342,8 @@ function refresh() {
   renderAreaList();
   renderAreaPanel();
   renderMap();
+  renderVehicles();
+  renderProfile();
   renderExportButton();
 }
 
@@ -348,6 +417,10 @@ function buildOutput() {
       changes++;
     }
   }
+  if (S.data.moneyItemId !== undefined && S.money !== null && S.money !== S.origMoney) {
+    plan.counts = [{ itemId: S.data.moneyItemId, count: S.money }];
+    changes++;
+  }
   // keep the game from starting in a map that was just locked
   const last = S.summary?.lastArea ?? null;
   const lastArea = S.areas.find((a) => a.itemId === last);
@@ -356,7 +429,7 @@ function buildOutput() {
     if (first) plan.lastArea = first.itemId;
   }
 
-  if (plan.items.length || plan.areas.length || plan.lastArea !== undefined) {
+  if (plan.items.length || plan.areas.length || plan.counts || plan.lastArea !== undefined) {
     const text = applyPlan(loaded.saveText, JSON.stringify(plan));
     files.set(`${loaded.profile}.json`, text);
     files.set(`${loaded.profile}.json.bak`, text);
@@ -423,6 +496,8 @@ function adoptSave(loaded: LoadedSave) {
   S.origFog = new Map();
   S.resetFog = new Set();
   S.wiped = new Set();
+  const money = S.data.moneyItemId !== undefined ? summary.owned[S.data.moneyItemId] : undefined;
+  S.origMoney = S.money = money ?? null;
   for (const [asset, bytes] of loaded.fogs) {
     try {
       S.origFog.set(asset, decodeFog(bytes));
@@ -470,6 +545,8 @@ async function main() {
     showFog: true,
     showRewards: true,
     hideCollected: false,
+    origMoney: null,
+    money: null,
   };
   view = new MapView($('map') as HTMLCanvasElement, $('tooltip'));
   view.onClick = (m) => {
@@ -536,6 +613,14 @@ async function main() {
     S.hideCollected = hideCollected.checked;
     renderMap();
   };
+  const money = $('money') as HTMLInputElement;
+  money.oninput = () => {
+    const n = Math.floor(Number(money.value));
+    if (money.value.trim() === '' || !Number.isFinite(n) || n < 0) return;
+    S.money = Math.min(n, 2 ** 31 - 1);
+    renderExportButton();
+  };
+  money.onblur = () => renderProfile();
   const legend = $('reward-legend');
   for (const g of Object.values(GROUPS)) {
     const row = document.createElement('div');

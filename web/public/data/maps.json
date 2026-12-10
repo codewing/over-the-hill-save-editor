@@ -17,6 +17,7 @@
   "13": "Bush cables",
   "14": "Horn"
  },
+ "moneyItemId": 1608550983,
  "regions": [
   {
    "id": "R1",
@@ -770,6 +771,7 @@
         {
          "kind": "vehicle",
          "name": "The Trail Burner",
+         "itemId": 2035762699,
          "count": 1
         },
         {
@@ -934,6 +936,7 @@
         {
          "kind": "vehicle",
          "name": "The Burro",
+         "itemId": 1260490138,
          "count": 1
         },
         {
@@ -2117,6 +2120,7 @@
         {
          "kind": "vehicle",
          "name": "Das Rust Ox",
+         "itemId": 1018520739,
          "count": 1
         },
         {
@@ -2186,6 +2190,7 @@
         {
          "kind": "vehicle",
          "name": "The Brick",
+         "itemId": 1691061460,
          "count": 1
         },
         {
@@ -2339,6 +2344,7 @@
         {
          "kind": "vehicle",
          "name": "The Blast Wagon",
+         "itemId": 1808898351,
          "count": 1
         },
         {
@@ -2452,6 +2458,7 @@
         {
          "kind": "vehicle",
          "name": "The Polyana",
+         "itemId": 3098383629,
          "count": 1
         },
         {
@@ -3456,6 +3463,7 @@
         {
          "kind": "vehicle",
          "name": "The Bull v1",
+         "itemId": 1236419262,
          "count": 1
         },
         {
@@ -3529,6 +3537,7 @@
         {
          "kind": "vehicle",
          "name": "The Grand Woodman",
+         "itemId": 2033237166,
          "count": 1
         },
         {
@@ -3622,6 +3631,7 @@
         {
          "kind": "vehicle",
          "name": "Das Mammoth",
+         "itemId": 1932033467,
          "count": 1
         },
         {
@@ -3802,6 +3812,7 @@
         {
          "kind": "vehicle",
          "name": "The Timberbox",
+         "itemId": 2098325991,
          "count": 1
         },
         {
@@ -5267,6 +5278,7 @@
         {
          "kind": "vehicle",
          "name": "The Boar",
+         "itemId": 2998940911,
          "count": 1
         },
         {
@@ -5344,6 +5356,7 @@
         {
          "kind": "vehicle",
          "name": "The Marshal",
+         "itemId": 2266109950,
          "count": 1
         },
         {
@@ -5520,6 +5533,7 @@
         {
          "kind": "vehicle",
          "name": "Das Wombat",
+         "itemId": 3658652804,
          "count": 1
         },
         {
@@ -5593,6 +5607,7 @@
         {
          "kind": "vehicle",
          "name": "The Woodman",
+         "itemId": 1779250133,
          "count": 1
         },
         {
@@ -6612,6 +6627,7 @@
         {
          "kind": "vehicle",
          "name": "The Tinny",
+         "itemId": 2047734690,
          "count": 1
         },
         {
@@ -6769,6 +6785,7 @@
         {
          "kind": "vehicle",
          "name": "The Roamer",
+         "itemId": 3262308567,
          "count": 1
         },
         {
@@ -7077,6 +7094,7 @@
         {
          "kind": "vehicle",
          "name": "The Cumbre",
+         "itemId": 3847423181,
          "count": 1
         },
         {
@@ -7218,6 +7236,7 @@
         {
          "kind": "vehicle",
          "name": "Das Lynx",
+         "itemId": 3404874685,
          "count": 1
         },
         {

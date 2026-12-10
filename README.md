@@ -30,8 +30,8 @@ get it back. Turns out it works quite nicely.
 What it changes:
 
 - `<Profile>.json` (and `.bak`): `PointOfInterestData` / `ObjectiveData` entries for the points you
-  edit, `AreaItem` unlock entries, and the map's completion rate. Everything else (vehicles,
-  money, liveries, unknown entries) is kept byte-for-byte.
+  edit, `AreaItem` unlock entries, the map's completion rate, and your Pebbles if you change them.
+  Everything else (vehicles, liveries, unknown entries) is kept byte-for-byte.
 - `FogOfWar/<Profile>_<Map>.fow`: circles revealed around every discovered/completed point,
   on top of what you already explored (or from scratch, if you tick that option).
 - **Lock map & wipe its progress** removes that map's points, its unlock entry and its fog file.

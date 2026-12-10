@@ -1,7 +1,7 @@
 //! Reading and editing the `<Profile>.json` save.
 //!
 //! Only the parts the unlocker touches are interpreted; everything else in the
-//! document (vehicles, money, tutorial flags, unknown entries) is kept as-is,
+//! document (vehicle setups, tutorial flags, unknown entries) is kept as-is,
 //! including key order.
 
 use serde::{Deserialize, Serialize};
@@ -11,6 +11,7 @@ use std::collections::HashMap;
 const AREA_TYPE: &str = "AreaItem, Assembly-CSharp";
 const POI_TYPE: &str = "PointOfInterestData, Assembly-CSharp";
 const OBJECTIVE_TYPE: &str = "ObjectiveData, Assembly-CSharp";
+const INVENTORY_TYPE: &str = "InventoryItem, Assembly-CSharp";
 
 /// Progress of one point of interest or objective.
 /// 0 = not in the save (undiscovered), 1 = discovered, 2 = completed.
@@ -37,6 +38,8 @@ pub struct SaveSummary {
     pub last_area: Option<u64>,
     pub areas: HashMap<String, AreaState>,
     pub items: HashMap<String, ItemState>,
+    /// Owned things in `Inventory.Items` (vehicles, parts, money), by item id: their count.
+    pub owned: HashMap<String, u64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -67,6 +70,22 @@ pub struct Plan {
     /// Area to start in next time; used when the current last area gets locked.
     #[serde(default)]
     pub last_area: Option<u64>,
+    /// New counts for `Inventory.Items` entries (e.g. money).
+    #[serde(default)]
+    pub counts: Vec<CountChange>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CountChange {
+    pub item_id: u64,
+    pub count: u64,
+}
+
+fn inventory_items(save: &mut Value) -> Result<&mut Vec<Value>, String> {
+    save.pointer_mut("/Profile/Inventory/Items")
+        .and_then(Value::as_array_mut)
+        .ok_or_else(|| "save has no Profile.Inventory.Items list".to_string())
 }
 
 fn virtual_items(save: &mut Value) -> Result<&mut Vec<Value>, String> {
@@ -120,7 +139,13 @@ pub fn summarize(text: &str) -> Result<SaveSummary, String> {
             _ => {}
         }
     }
-    Ok(SaveSummary { profile_name, last_area, areas, items })
+    let mut owned = HashMap::new();
+    for entry in save.pointer("/Profile/Inventory/Items").and_then(Value::as_array).into_iter().flatten() {
+        let Some(id) = item_id(entry) else { continue };
+        let count = entry.pointer("/Data/Count").and_then(Value::as_u64).unwrap_or(1);
+        owned.insert(id.to_string(), count);
+    }
+    Ok(SaveSummary { profile_name, last_area, areas, items, owned })
 }
 
 pub fn apply(text: &str, plan: &Plan) -> Result<String, String> {
@@ -192,6 +217,20 @@ pub fn apply(text: &str, plan: &Plan) -> Result<String, String> {
         }
     }
 
+    if !plan.counts.is_empty() {
+        let inv = inventory_items(&mut save)?;
+        for change in &plan.counts {
+            match inv.iter_mut().find(|e| item_id(e) == Some(change.item_id)) {
+                Some(e) => {
+                    e["Data"].as_object_mut().ok_or("entry without Data")?.insert("Count".into(), json!(change.count));
+                }
+                None => inv.push(
+                    json!({ "Type": INVENTORY_TYPE, "Data": { "ItemId": change.item_id, "Count": change.count } }),
+                ),
+            }
+        }
+    }
+
     serde_json::to_string(&save).map_err(|e| e.to_string())
 }
 
@@ -210,7 +249,10 @@ mod tests {
     use super::*;
 
     const SAVE: &str = r#"{"Header":{"Version":18,"LastArea":3,"LastAreaCompletionRate":0.5},
-      "Profile":{"Name":"Player1","LastArea":3,"Inventory":{"Items":[],"VirtualItems":[
+      "Profile":{"Name":"Player1","LastArea":3,"Inventory":{"Items":[
+        {"Type":"VehicleItem, Assembly-CSharp","Data":{"ItemId":50,"Count":1,"MetersTravelled":7}},
+        {"Type":"InventoryItem, Assembly-CSharp","Data":{"ItemId":60,"IsNew":true,"Count":500}}
+      ],"VirtualItems":[
         {"Type":"AreaItem, Assembly-CSharp","Data":{"ItemId":1,"IsUnlocked":true,"CompletionRate":0.25,"Hours":14}},
         {"Type":"AreaItem, Assembly-CSharp","Data":{"ItemId":3,"IsUnlocked":true,"CompletionRate":0.5}},
         {"Type":"PointOfInterestData, Assembly-CSharp","Data":{"ItemId":10,"State":1}},
@@ -229,6 +271,22 @@ mod tests {
         assert_eq!(s.items["11"].progress, 2);
         assert_eq!(s.items["11"].kind, "objective");
         assert!(!s.items.contains_key("99"));
+        assert_eq!(s.owned["50"], 1);
+        assert_eq!(s.owned["60"], 500);
+    }
+
+    #[test]
+    fn apply_sets_counts() {
+        let plan = Plan {
+            counts: vec![CountChange { item_id: 60, count: 1234 }, CountChange { item_id: 61, count: 5 }],
+            ..Plan::default()
+        };
+        let out = apply(SAVE, &plan).unwrap();
+        let s = summarize(&out).unwrap();
+        assert_eq!(s.owned["60"], 1234);
+        assert_eq!(s.owned["61"], 5);
+        assert!(out.contains(r#"{"ItemId":60,"IsNew":true,"Count":1234}"#));
+        assert!(out.contains(r#""MetersTravelled":7"#));
     }
 
     #[test]
@@ -246,6 +304,7 @@ mod tests {
                 ItemChange { item_id: 30, kind: "poi".into(), progress: 0 },
             ],
             last_area: Some(1),
+            counts: vec![],
         };
         let out = apply(SAVE, &plan).unwrap();
         let v: Value = serde_json::from_str(&out).unwrap();
