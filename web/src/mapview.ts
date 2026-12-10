@@ -200,6 +200,9 @@ export class MapView {
   setMarkers(markers: Marker[]) {
     this.markers = markers;
     if (this.hover) this.hover = markers.find((m) => m.itemId === this.hover!.itemId) ?? null;
+    // keep an open tooltip in step with the new state (e.g. right after clicking the marker)
+    if (this.hover && !this.tooltip.hidden) this.showTooltip(this.hover, this.tipAt);
+    else this.tooltip.hidden = true;
     this.draw();
   }
 
@@ -502,7 +505,11 @@ export class MapView {
     return best;
   }
 
-  private showTooltip(m: Marker, e: MouseEvent) {
+  /** where the mouse was when the tooltip was last placed */
+  private tipAt = { offsetX: 0, offsetY: 0 };
+
+  private showTooltip(m: Marker, e: { offsetX: number; offsetY: number }) {
+    this.tipAt = { offsetX: e.offsetX, offsetY: e.offsetY };
     const t = this.tooltip;
     t.replaceChildren();
     const h = document.createElement('strong');
