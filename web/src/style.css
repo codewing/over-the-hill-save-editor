@@ -1,0 +1,299 @@
+:root {
+  --bg: #15191c;
+  --panel: #1c2226;
+  --line: #2c343a;
+  --text: #e3e7ea;
+  --muted: #8c979f;
+  --accent: #79a86b;
+  --s0: #9aa3ad;
+  --s1: #f2b632;
+  --s2: #4fd17a;
+  color-scheme: dark;
+  font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.topbar h1 span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.status {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button,
+.button {
+  font: inherit;
+  color: var(--text);
+  background: #262e33;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+button:hover:not(:disabled),
+.button:hover {
+  border-color: #46525a;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #10150e;
+  font-weight: 600;
+}
+
+.layout {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.sidebar {
+  width: 360px;
+  flex: none;
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+  padding: 4px 14px 20px;
+}
+
+.sidebar section {
+  padding: 10px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sidebar section:last-child {
+  border-bottom: 0;
+}
+
+.sidebar h2 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 4px 0 10px;
+}
+
+.sidebar h3 {
+  font-size: 13px;
+  margin: 10px 0 6px;
+}
+
+.area-btn {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 4px;
+  text-align: left;
+}
+
+.area-btn small {
+  color: var(--muted);
+}
+
+.area-btn.active {
+  border-color: var(--accent);
+  background: #24301f;
+}
+
+.check,
+.range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.range input {
+  flex: 1;
+}
+
+.cat-row {
+  margin: 10px 0;
+}
+
+.cat-title {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.cat-title small {
+  color: var(--muted);
+}
+
+.seg {
+  display: flex;
+}
+
+.seg button {
+  flex: 1;
+  border-radius: 0;
+  padding: 4px 6px;
+  font-size: 12px;
+}
+
+.seg button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.seg button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.seg button + button {
+  border-left: 0;
+}
+
+.seg button.on.s0 {
+  background: #3a4248;
+}
+
+.seg button.on.s1 {
+  background: var(--s1);
+  color: #1b1503;
+}
+
+.seg button.on.s2 {
+  background: var(--s2);
+  color: #06200f;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin: 6px 0;
+}
+
+#write,
+#download {
+  margin: 4px 6px 4px 0;
+}
+
+.legend div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 3px 0;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot.s0 {
+  border: 2px solid var(--s0);
+}
+
+.dot.s1 {
+  background: var(--s1);
+}
+
+.dot.s2 {
+  background: var(--s2);
+}
+
+.map-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+#map {
+  display: block;
+  cursor: grab;
+}
+
+.banner {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(20, 24, 27, 0.92);
+  border: 1px solid var(--line);
+  padding: 6px 14px;
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(16, 19, 21, 0.95);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+@media (max-width: 800px) {
+  .layout {
+    flex-direction: column-reverse;
+  }
+  .sidebar {
+    width: auto;
+    max-height: 45vh;
+    border-right: 0;
+  }
+  .topbar {
+    flex-wrap: wrap;
+  }
+}
+
+button.danger {
+  margin: 4px 0 6px;
+  border-color: #6b3434;
+  color: #f0b4b4;
+}

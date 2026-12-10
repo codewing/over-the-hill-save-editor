@@ -1,0 +1,17 @@
+[package]
+name = "otu-core"
+version = "0.1.0"
+edition = "2021"
+description = "Save-file and fog-of-war editing core for the Over The Hill unlocker"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+
+[profile.release]
+opt-level = "s"
+lto = true

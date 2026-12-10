@@ -1,0 +1,2034 @@
+{
+ "fogResolution": 512,
+ "regions": [
+  {
+   "id": "R1",
+   "name": "Canada",
+   "areas": [
+    {
+     "id": "R1A1",
+     "asset": "R1A1_Valley",
+     "name": "Valley",
+     "itemId": 1404582921,
+     "bounds": {
+      "minX": -2000.0,
+      "maxX": 2000.0,
+      "minZ": -2000.0,
+      "maxZ": 2000.0
+     },
+     "image": "maps/R1A1_Valley.png",
+     "pois": [
+      {
+       "name": "R1A1_Cabin1",
+       "itemId": 1101794939,
+       "x": -1045.0,
+       "z": -437.5,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Cabin2",
+       "itemId": 1815311426,
+       "x": 1389.5,
+       "z": -933.8,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Cabin3",
+       "itemId": 1226452874,
+       "x": -1034.5,
+       "z": 85.2,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Cabin4",
+       "itemId": 1156766673,
+       "x": -828.5,
+       "z": 399.9,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Cabin5",
+       "itemId": 1111806668,
+       "x": 37.7,
+       "z": 404.4,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Cabin6",
+       "itemId": 1011907904,
+       "x": 138.4,
+       "z": -399.5,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_ExitPortal",
+       "itemId": 2349692358,
+       "x": 594.6,
+       "z": -28.9,
+       "category": "ExitPortal",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 1",
+       "itemId": 1452709774,
+       "x": -1096.1,
+       "z": -529.6,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 2",
+       "itemId": 1777568085,
+       "x": -907.7,
+       "z": 67.8,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 3",
+       "itemId": 1491809132,
+       "x": -714.8,
+       "z": 378.5,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 4",
+       "itemId": 1267671253,
+       "x": -1263.8,
+       "z": 881.7,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 5",
+       "itemId": 1543754958,
+       "x": -718.5,
+       "z": -22.3,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 6",
+       "itemId": 1573728421,
+       "x": -557.3,
+       "z": -330.2,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 7",
+       "itemId": 1301202979,
+       "x": 159.1,
+       "z": 730.5,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 8",
+       "itemId": 1830311451,
+       "x": -299.7,
+       "z": -170.5,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 9",
+       "itemId": 1877429540,
+       "x": -145.1,
+       "z": -424.9,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 10",
+       "itemId": 1703553236,
+       "x": 1541.6,
+       "z": -1274.3,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 11",
+       "itemId": 2145727405,
+       "x": 324.1,
+       "z": 2.8,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 12",
+       "itemId": 2078879044,
+       "x": 433.1,
+       "z": 262.0,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 13",
+       "itemId": 1302162358,
+       "x": 321.9,
+       "z": 1110.6,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 14",
+       "itemId": 1846446038,
+       "x": 942.4,
+       "z": 974.7,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 15",
+       "itemId": 1435340210,
+       "x": 881.1,
+       "z": -289.0,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 16",
+       "itemId": 1439786416,
+       "x": -161.2,
+       "z": -66.7,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 17",
+       "itemId": 1408519785,
+       "x": -37.4,
+       "z": 110.4,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 18",
+       "itemId": 1126868999,
+       "x": 1445.5,
+       "z": -549.0,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 19",
+       "itemId": 2396437869,
+       "x": -961.9,
+       "z": -379.9,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 20",
+       "itemId": 2977202099,
+       "x": 463.5,
+       "z": -642.1,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Generic 21",
+       "itemId": 2591398670,
+       "x": -426.7,
+       "z": 263.1,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Recovery 1",
+       "itemId": 1072791888,
+       "x": -1069.0,
+       "z": 486.3,
+       "category": "Recovery",
+       "kind": "objective"
+      },
+      {
+       "name": "R1A1_Scenic 1",
+       "itemId": 2740217759,
+       "x": -394.1,
+       "z": 366.5,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Scenic 2",
+       "itemId": 2559756370,
+       "x": 346.7,
+       "z": -435.1,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A1_Trail 1",
+       "itemId": 2215793191,
+       "x": -336.9,
+       "z": -544.4,
+       "category": "Trail",
+       "kind": "objective"
+      },
+      {
+       "name": "R1A1_Trail 2",
+       "itemId": 1239687479,
+       "x": -1149.7,
+       "z": -21.6,
+       "category": "Trail",
+       "kind": "objective"
+      },
+      {
+       "name": "R1A1_Trail 3",
+       "itemId": 2216048868,
+       "x": 1336.4,
+       "z": -1022.7,
+       "category": "Trail",
+       "kind": "objective"
+      }
+     ],
+     "mechanic": {
+      "name": "R1A1_CrazyGuenther",
+      "itemId": 2551448454,
+      "x": -1036.4,
+      "z": -287.8
+     }
+    },
+    {
+     "id": "R1A2",
+     "asset": "R1A2_Wetlands",
+     "name": "Wetlands",
+     "itemId": 2016554849,
+     "bounds": {
+      "minX": -2000.0,
+      "maxX": 2000.0,
+      "minZ": -2000.0,
+      "maxZ": 2000.0
+     },
+     "image": "maps/R1A2_Wetlands.png",
+     "pois": [
+      {
+       "name": "R1A2_Cabin1",
+       "itemId": 1750341430,
+       "x": -280.6,
+       "z": -749.4,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Cabin2",
+       "itemId": 1688272994,
+       "x": 68.5,
+       "z": -1360.0,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Cabin3",
+       "itemId": 1689746922,
+       "x": -961.8,
+       "z": -1463.9,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Cabin4",
+       "itemId": 2786927816,
+       "x": -324.2,
+       "z": -386.2,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Cabin5",
+       "itemId": 2196576037,
+       "x": 632.5,
+       "z": -498.3,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Cabin6",
+       "itemId": 1247617841,
+       "x": 461.6,
+       "z": 195.3,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Cabin7",
+       "itemId": 2813951711,
+       "x": -263.0,
+       "z": 570.4,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Cabin8",
+       "itemId": 1746949483,
+       "x": -1114.4,
+       "z": 256.7,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Cabin9",
+       "itemId": 1923376065,
+       "x": 892.6,
+       "z": 1283.2,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_EntryPortal",
+       "itemId": 2281158188,
+       "x": -273.4,
+       "z": -630.3,
+       "category": "EntryPortal",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_ExitPortal",
+       "itemId": 2454176252,
+       "x": 1063.9,
+       "z": 1692.6,
+       "category": "ExitPortal",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 1",
+       "itemId": 2394188356,
+       "x": -484.8,
+       "z": -717.9,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 2",
+       "itemId": 1352081072,
+       "x": -282.4,
+       "z": -1009.9,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 3",
+       "itemId": 1720953584,
+       "x": -424.8,
+       "z": -466.8,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 4",
+       "itemId": 2391169344,
+       "x": -1403.7,
+       "z": -454.6,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 5",
+       "itemId": 2701059746,
+       "x": -1298.5,
+       "z": -1141.2,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 6",
+       "itemId": 1336871965,
+       "x": -655.2,
+       "z": -1723.0,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 7",
+       "itemId": 2498181916,
+       "x": -1606.3,
+       "z": -1535.2,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 8",
+       "itemId": 1671525984,
+       "x": 588.8,
+       "z": -1091.6,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 9",
+       "itemId": 2787096912,
+       "x": 339.1,
+       "z": -727.4,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 10",
+       "itemId": 2141545027,
+       "x": 385.0,
+       "z": -1550.1,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 11",
+       "itemId": 1684265496,
+       "x": -1607.1,
+       "z": 325.7,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 12",
+       "itemId": 2387518341,
+       "x": -297.1,
+       "z": 365.4,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 13",
+       "itemId": 1711060605,
+       "x": 243.4,
+       "z": 1435.1,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 14",
+       "itemId": 1719891549,
+       "x": 656.9,
+       "z": 1233.1,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 15",
+       "itemId": 2279434991,
+       "x": 357.7,
+       "z": 653.9,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 16",
+       "itemId": 1531597370,
+       "x": 1480.9,
+       "z": -766.5,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 17",
+       "itemId": 1694259815,
+       "x": -829.3,
+       "z": -329.1,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 18",
+       "itemId": 1411108374,
+       "x": -640.5,
+       "z": 504.7,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 19",
+       "itemId": 2642266870,
+       "x": -914.3,
+       "z": -1123.1,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 20",
+       "itemId": 1242241812,
+       "x": 1126.9,
+       "z": -979.3,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 21",
+       "itemId": 2521088931,
+       "x": 146.7,
+       "z": -331.6,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Generic 22",
+       "itemId": 1494672499,
+       "x": 585.6,
+       "z": 531.8,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Recovery 1",
+       "itemId": 2579221576,
+       "x": -1386.1,
+       "z": -1589.8,
+       "category": "Recovery",
+       "kind": "objective"
+      },
+      {
+       "name": "R1A2_Recovery 2",
+       "itemId": 1716829154,
+       "x": 975.5,
+       "z": -957.6,
+       "category": "Recovery",
+       "kind": "objective"
+      },
+      {
+       "name": "R1A2_Scenic 1",
+       "itemId": 2579130062,
+       "x": -738.9,
+       "z": -451.7,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Scenic 2",
+       "itemId": 2376834603,
+       "x": -1047.2,
+       "z": -315.9,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Scenic 3",
+       "itemId": 2069096790,
+       "x": 52.7,
+       "z": -1232.9,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Scenic 4",
+       "itemId": 1552449317,
+       "x": -379.1,
+       "z": -116.0,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Scenic 5",
+       "itemId": 2832948104,
+       "x": -834.2,
+       "z": 246.3,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Scenic 6",
+       "itemId": 1962295277,
+       "x": -66.0,
+       "z": 1005.0,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Scenic 7",
+       "itemId": 2388548199,
+       "x": 436.7,
+       "z": 332.9,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Scenic 8",
+       "itemId": 2067196769,
+       "x": 1397.9,
+       "z": -463.9,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A2_Trail 1",
+       "itemId": 2122516905,
+       "x": -264.0,
+       "z": -1297.7,
+       "category": "Trail",
+       "kind": "objective"
+      },
+      {
+       "name": "R1A2_Trail 2",
+       "itemId": 1913081803,
+       "x": -539.0,
+       "z": 181.7,
+       "category": "Trail",
+       "kind": "objective"
+      },
+      {
+       "name": "R1A2_Trail 3",
+       "itemId": 1293743245,
+       "x": 636.2,
+       "z": -409.7,
+       "category": "Trail",
+       "kind": "objective"
+      },
+      {
+       "name": "R1A2_Trail 4",
+       "itemId": 1677088208,
+       "x": 716.2,
+       "z": -1482.8,
+       "category": "Trail",
+       "kind": "objective"
+      },
+      {
+       "name": "R1A2_Trail 5",
+       "itemId": 2166847824,
+       "x": -223.9,
+       "z": 579.3,
+       "category": "Trail",
+       "kind": "objective"
+      }
+     ],
+     "mechanic": {
+      "name": "R1A1_CrazyGuenther",
+      "itemId": 2551448454,
+      "x": 680.7,
+      "z": -725.5
+     }
+    },
+    {
+     "id": "R1A3",
+     "asset": "R1A3_Ridge",
+     "name": "Ridge",
+     "itemId": 2245356061,
+     "bounds": {
+      "minX": -2000.0,
+      "maxX": 2000.0,
+      "minZ": -2000.0,
+      "maxZ": 2000.0
+     },
+     "image": "maps/R1A3_Ridge.png",
+     "pois": [
+      {
+       "name": "R1A3_Cabin1",
+       "itemId": 2024271429,
+       "x": -786.2,
+       "z": -1551.4,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Cabin2",
+       "itemId": 2176336079,
+       "x": -678.8,
+       "z": -652.7,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Cabin3",
+       "itemId": 2555575997,
+       "x": 354.0,
+       "z": 169.4,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Cabin4",
+       "itemId": 1666318140,
+       "x": -578.1,
+       "z": 752.5,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Cabin5",
+       "itemId": 2612748625,
+       "x": 703.8,
+       "z": -504.6,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Cabin6",
+       "itemId": 1950602491,
+       "x": 510.6,
+       "z": -1511.8,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Cabin7",
+       "itemId": 2367972595,
+       "x": 1255.0,
+       "z": 516.8,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Cabin8",
+       "itemId": 2889717940,
+       "x": -1275.6,
+       "z": -283.2,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Cabin9",
+       "itemId": 1531397391,
+       "x": -33.7,
+       "z": 207.2,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_EntryPortal",
+       "itemId": 2776394955,
+       "x": -825.2,
+       "z": -1619.6,
+       "category": "EntryPortal",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 1",
+       "itemId": 1900350647,
+       "x": -171.2,
+       "z": -1582.3,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 2",
+       "itemId": 1383306366,
+       "x": 270.0,
+       "z": -1537.3,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 3",
+       "itemId": 2282187400,
+       "x": 284.1,
+       "z": -931.7,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 4",
+       "itemId": 1788935779,
+       "x": 1544.1,
+       "z": -1252.8,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 5",
+       "itemId": 1677436617,
+       "x": 721.8,
+       "z": -914.9,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 6",
+       "itemId": 1758180816,
+       "x": -79.0,
+       "z": -432.9,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 7",
+       "itemId": 2053617678,
+       "x": 1331.3,
+       "z": -511.2,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 8",
+       "itemId": 1880283210,
+       "x": -23.6,
+       "z": -96.3,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 9",
+       "itemId": 2235978151,
+       "x": 601.4,
+       "z": 475.6,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 10",
+       "itemId": 2650745283,
+       "x": -1248.0,
+       "z": -907.1,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 11",
+       "itemId": 2195230599,
+       "x": -995.2,
+       "z": -33.1,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 12",
+       "itemId": 1745653608,
+       "x": -1338.9,
+       "z": 168.0,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 13",
+       "itemId": 2980641660,
+       "x": -21.4,
+       "z": 1605.9,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 14",
+       "itemId": 1366530086,
+       "x": 550.2,
+       "z": 1195.2,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 15",
+       "itemId": 1483175781,
+       "x": -585.4,
+       "z": 524.2,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 16",
+       "itemId": 2245315956,
+       "x": -959.3,
+       "z": -1223.2,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 17",
+       "itemId": 2827915055,
+       "x": -280.5,
+       "z": -124.2,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 18",
+       "itemId": 2062146456,
+       "x": -854.0,
+       "z": 981.2,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 19",
+       "itemId": 1732655232,
+       "x": -1225.3,
+       "z": 420.5,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 20",
+       "itemId": 2701551062,
+       "x": 1438.7,
+       "z": 241.5,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Generic 21",
+       "itemId": 2095479125,
+       "x": 405.1,
+       "z": 634.4,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Recovery 1",
+       "itemId": 2792693812,
+       "x": 360.8,
+       "z": -321.8,
+       "category": "Recovery",
+       "kind": "objective"
+      },
+      {
+       "name": "R1A3_Recovery 2",
+       "itemId": 1962703434,
+       "x": -378.2,
+       "z": -374.0,
+       "category": "Recovery",
+       "kind": "objective"
+      },
+      {
+       "name": "R1A3_Scenic 1",
+       "itemId": 2711762357,
+       "x": -308.1,
+       "z": -1133.5,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Scenic 2",
+       "itemId": 1162105395,
+       "x": 803.6,
+       "z": -593.6,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Scenic 3",
+       "itemId": 2121109818,
+       "x": 501.1,
+       "z": 622.8,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Scenic 4",
+       "itemId": 1750945436,
+       "x": -1132.6,
+       "z": 824.4,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Scenic 5",
+       "itemId": 2236837901,
+       "x": -910.6,
+       "z": 331.6,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Scenic 6",
+       "itemId": 2486457054,
+       "x": 956.7,
+       "z": -55.8,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Scenic 7",
+       "itemId": 2670905439,
+       "x": 947.7,
+       "z": 1018.2,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Scenic 8",
+       "itemId": 2185564673,
+       "x": -38.2,
+       "z": 394.8,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R1A3_Trail 1",
+       "itemId": 2596466543,
+       "x": -831.2,
+       "z": -1115.9,
+       "category": "Trail",
+       "kind": "objective"
+      },
+      {
+       "name": "R1A3_Trail 2",
+       "itemId": 1653246910,
+       "x": -1168.2,
+       "z": -918.8,
+       "category": "Trail",
+       "kind": "objective"
+      },
+      {
+       "name": "R1A3_Trail 3",
+       "itemId": 2097763223,
+       "x": 182.3,
+       "z": 1220.0,
+       "category": "Trail",
+       "kind": "objective"
+      },
+      {
+       "name": "R1A3_Trail 4",
+       "itemId": 2417692484,
+       "x": 1516.9,
+       "z": -46.2,
+       "category": "Trail",
+       "kind": "objective"
+      },
+      {
+       "name": "R1A3_Trail 5",
+       "itemId": 2610473996,
+       "x": -70.8,
+       "z": 251.1,
+       "category": "Trail",
+       "kind": "objective"
+      }
+     ],
+     "mechanic": {
+      "name": "R1A1_CrazyGuenther",
+      "itemId": 2551448454,
+      "x": -846.4,
+      "z": -1160.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2",
+   "name": "Algeria",
+   "areas": [
+    {
+     "id": "R2A1",
+     "asset": "R2A1_Desert",
+     "name": "Desert",
+     "itemId": 1547044322,
+     "bounds": {
+      "minX": -2000.0,
+      "maxX": 2000.0,
+      "minZ": -2000.0,
+      "maxZ": 2000.0
+     },
+     "image": "maps/R2A1_Desert.png",
+     "pois": [
+      {
+       "name": "R2A1_Cabin1",
+       "itemId": 2274679499,
+       "x": 66.4,
+       "z": -1921.7,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Cabin2",
+       "itemId": 1995749782,
+       "x": -719.1,
+       "z": -1238.1,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Cabin3",
+       "itemId": 1749934660,
+       "x": -490.2,
+       "z": -232.9,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Cabin4",
+       "itemId": 2542523183,
+       "x": -1441.5,
+       "z": 991.0,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Cabin5",
+       "itemId": 1683286937,
+       "x": 1062.5,
+       "z": -1255.0,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Cabin6",
+       "itemId": 2567674653,
+       "x": 1584.2,
+       "z": 754.0,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Cabin7",
+       "itemId": 1476983872,
+       "x": 627.3,
+       "z": -565.4,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Cabin8",
+       "itemId": 1017192020,
+       "x": 132.2,
+       "z": 958.9,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Cabin9",
+       "itemId": 2024248428,
+       "x": -1270.7,
+       "z": -927.0,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Cabin10",
+       "itemId": 1305258282,
+       "x": -1302.6,
+       "z": -100.3,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_ExitPortal",
+       "itemId": 2413673284,
+       "x": 100.2,
+       "z": 1697.7,
+       "category": "ExitPortal",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 1",
+       "itemId": 2240744815,
+       "x": -952.6,
+       "z": -1573.3,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 2",
+       "itemId": 1944270648,
+       "x": -1305.9,
+       "z": -1165.8,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 6",
+       "itemId": 1364398092,
+       "x": 1280.0,
+       "z": -787.7,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 7",
+       "itemId": 1817523898,
+       "x": 1574.1,
+       "z": 421.2,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 8",
+       "itemId": 1112533721,
+       "x": 196.2,
+       "z": -1451.1,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 11",
+       "itemId": 1968295539,
+       "x": -1133.9,
+       "z": -539.0,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 12",
+       "itemId": 2577728778,
+       "x": -1025.9,
+       "z": -801.0,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 13",
+       "itemId": 1895424600,
+       "x": -629.3,
+       "z": -1498.8,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 15",
+       "itemId": 1955403738,
+       "x": -252.1,
+       "z": -1038.0,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 16",
+       "itemId": 2012169263,
+       "x": 663.2,
+       "z": -1029.8,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 17",
+       "itemId": 1600031388,
+       "x": 579.9,
+       "z": 165.4,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 18",
+       "itemId": 2553820812,
+       "x": 819.0,
+       "z": -533.6,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 19",
+       "itemId": 1974878868,
+       "x": 1636.1,
+       "z": -1416.8,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 20",
+       "itemId": 2320323536,
+       "x": 761.8,
+       "z": 1395.3,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 21",
+       "itemId": 2157191347,
+       "x": 251.9,
+       "z": 612.3,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 22",
+       "itemId": 2097458695,
+       "x": -1197.1,
+       "z": 937.1,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 24",
+       "itemId": 1985160545,
+       "x": -166.4,
+       "z": -785.1,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 26",
+       "itemId": 1983810433,
+       "x": 190.2,
+       "z": -716.8,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 28",
+       "itemId": 2371502007,
+       "x": -1174.9,
+       "z": -91.4,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 29",
+       "itemId": 2053288642,
+       "x": -187.3,
+       "z": -144.1,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 30",
+       "itemId": 2147933692,
+       "x": 1433.9,
+       "z": 1474.7,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 31",
+       "itemId": 1533359685,
+       "x": 1352.5,
+       "z": 181.9,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 32",
+       "itemId": 1573447097,
+       "x": -1187.8,
+       "z": 1526.6,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Generic 33",
+       "itemId": 1798801375,
+       "x": -64.9,
+       "z": 1156.6,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Recovery 1",
+       "itemId": 2675030852,
+       "x": -749.2,
+       "z": -1810.1,
+       "category": "Recovery",
+       "kind": "objective"
+      },
+      {
+       "name": "R2A1_Recovery 2",
+       "itemId": 2479352777,
+       "x": 1396.1,
+       "z": -1296.0,
+       "category": "Recovery",
+       "kind": "objective"
+      },
+      {
+       "name": "R2A1_Recovery 3",
+       "itemId": 1722160960,
+       "x": 557.3,
+       "z": 887.6,
+       "category": "Recovery",
+       "kind": "objective"
+      },
+      {
+       "name": "R2A1_Recovery 4",
+       "itemId": 1409767127,
+       "x": -668.1,
+       "z": 253.7,
+       "category": "Recovery",
+       "kind": "objective"
+      },
+      {
+       "name": "R2A1_Recovery 5",
+       "itemId": 1829510151,
+       "x": -561.7,
+       "z": -761.5,
+       "category": "Recovery",
+       "kind": "objective"
+      },
+      {
+       "name": "R2A1_Recovery 6",
+       "itemId": 2084836648,
+       "x": -106.1,
+       "z": 1347.0,
+       "category": "Recovery",
+       "kind": "objective"
+      },
+      {
+       "name": "R2A1_Recovery 7",
+       "itemId": 2274202374,
+       "x": -1740.8,
+       "z": 719.4,
+       "category": "Recovery",
+       "kind": "objective"
+      },
+      {
+       "name": "R2A1_Scenic 1",
+       "itemId": 1690265923,
+       "x": -1136.5,
+       "z": -1183.1,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Scenic 2",
+       "itemId": 3036862916,
+       "x": 24.1,
+       "z": -1633.0,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Scenic 3",
+       "itemId": 1754317644,
+       "x": 161.4,
+       "z": -484.7,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Scenic 4",
+       "itemId": 1761678879,
+       "x": 1215.4,
+       "z": -828.1,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Scenic 5",
+       "itemId": 2231158588,
+       "x": -1303.1,
+       "z": -572.9,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Scenic 6",
+       "itemId": 2228903530,
+       "x": -757.6,
+       "z": -901.9,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Scenic 7",
+       "itemId": 1349816054,
+       "x": -318.5,
+       "z": -1379.5,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Scenic 8",
+       "itemId": 1545845057,
+       "x": 846.2,
+       "z": -1441.4,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Scenic 9",
+       "itemId": 2477041314,
+       "x": 542.8,
+       "z": 553.0,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Scenic 10",
+       "itemId": 2434288495,
+       "x": 1458.9,
+       "z": 908.9,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Scenic 11",
+       "itemId": 1901752387,
+       "x": -1180.7,
+       "z": 838.3,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Scenic 12",
+       "itemId": 1792597599,
+       "x": -986.4,
+       "z": 557.3,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Scenic 13",
+       "itemId": 1994210771,
+       "x": -1851.0,
+       "z": -486.7,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Scenic 14",
+       "itemId": 2053904219,
+       "x": -810.6,
+       "z": 1204.2,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Scenic 15",
+       "itemId": 2001504750,
+       "x": 583.3,
+       "z": -749.3,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Scenic 16",
+       "itemId": 1828981842,
+       "x": -287.7,
+       "z": 550.7,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Scenic 17",
+       "itemId": 2065404514,
+       "x": 499.8,
+       "z": -399.3,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A1_Trail 1",
+       "itemId": 1652484417,
+       "x": -1136.7,
+       "z": -1611.6,
+       "category": "Trail",
+       "kind": "objective"
+      },
+      {
+       "name": "R2A1_Trail 2",
+       "itemId": 2378976275,
+       "x": -1188.9,
+       "z": -406.3,
+       "category": "Trail",
+       "kind": "objective"
+      },
+      {
+       "name": "R2A1_Trail 3",
+       "itemId": 2836717815,
+       "x": -23.1,
+       "z": -958.9,
+       "category": "Trail",
+       "kind": "objective"
+      },
+      {
+       "name": "R2A1_Trail 4",
+       "itemId": 1540800166,
+       "x": 355.1,
+       "z": -177.1,
+       "category": "Trail",
+       "kind": "objective"
+      },
+      {
+       "name": "R2A1_Trail 5",
+       "itemId": 1601018324,
+       "x": 1055.3,
+       "z": 670.5,
+       "category": "Trail",
+       "kind": "objective"
+      }
+     ],
+     "mechanic": {
+      "name": "R1A1_CrazyGuenther",
+      "itemId": 2551448454,
+      "x": 84.4,
+      "z": -1652.4
+     }
+    },
+    {
+     "id": "R2A2",
+     "asset": "R2A2_Canyon",
+     "name": "Canyon",
+     "itemId": 2777299617,
+     "bounds": {
+      "minX": -2000.0,
+      "maxX": 2000.0,
+      "minZ": -2000.0,
+      "maxZ": 2000.0
+     },
+     "image": "maps/R2A2_Canyon.png",
+     "pois": [
+      {
+       "name": "R2A2_Cabin1",
+       "itemId": 2731053245,
+       "x": -1746.2,
+       "z": 655.3,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Cabin2",
+       "itemId": 1749856058,
+       "x": -216.5,
+       "z": -166.9,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Cabin3",
+       "itemId": 2404909233,
+       "x": -293.2,
+       "z": 1012.9,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Cabin4",
+       "itemId": 2668121946,
+       "x": 356.4,
+       "z": 58.9,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Cabin5",
+       "itemId": 2084807922,
+       "x": 1194.8,
+       "z": 470.1,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Cabin6",
+       "itemId": 2576652318,
+       "x": -1443.8,
+       "z": -689.0,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Cabin7",
+       "itemId": 2090065507,
+       "x": -835.6,
+       "z": -1574.6,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Cabin8",
+       "itemId": 2224015867,
+       "x": 208.1,
+       "z": -1211.3,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Cabin9",
+       "itemId": 2160233880,
+       "x": 1103.0,
+       "z": -546.2,
+       "category": "Cabin",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_EntryPortal",
+       "itemId": 2127798943,
+       "x": -1783.6,
+       "z": 640.8,
+       "category": "EntryPortal",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_1",
+       "itemId": 2081507819,
+       "x": -684.7,
+       "z": 836.3,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_2",
+       "itemId": 2139665709,
+       "x": -631.6,
+       "z": 331.0,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_3",
+       "itemId": 1080927363,
+       "x": -479.0,
+       "z": -65.6,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_4",
+       "itemId": 2639272041,
+       "x": -131.1,
+       "z": -732.6,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_5",
+       "itemId": 2838104606,
+       "x": 210.2,
+       "z": -1672.5,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_6",
+       "itemId": 2450765315,
+       "x": -1475.5,
+       "z": 268.5,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_7",
+       "itemId": 2251053426,
+       "x": -13.1,
+       "z": -254.2,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_8",
+       "itemId": 1731185913,
+       "x": 554.8,
+       "z": -1129.4,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_9",
+       "itemId": 2710211854,
+       "x": 1164.6,
+       "z": -884.2,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_10",
+       "itemId": 2295750295,
+       "x": -472.8,
+       "z": -796.6,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_11",
+       "itemId": 2078326098,
+       "x": 701.2,
+       "z": -51.2,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_12",
+       "itemId": 2110270902,
+       "x": -1410.4,
+       "z": -155.3,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_13",
+       "itemId": 2116477254,
+       "x": -261.9,
+       "z": 679.3,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_14",
+       "itemId": 1915386031,
+       "x": -790.6,
+       "z": 1120.8,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_15",
+       "itemId": 2889717837,
+       "x": -1451.1,
+       "z": 1252.2,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_16",
+       "itemId": 1745298177,
+       "x": -124.3,
+       "z": 1061.8,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_17",
+       "itemId": 2809675258,
+       "x": 1666.8,
+       "z": 887.7,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_18",
+       "itemId": 2301389716,
+       "x": 946.0,
+       "z": 1324.8,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_19",
+       "itemId": 2114141430,
+       "x": 785.8,
+       "z": -782.0,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_20",
+       "itemId": 1983669365,
+       "x": -1118.0,
+       "z": 231.7,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_21",
+       "itemId": 2108554963,
+       "x": -1019.4,
+       "z": -1037.9,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Generic_22",
+       "itemId": 2005162951,
+       "x": 659.2,
+       "z": 326.5,
+       "category": "Generic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Recovery 1",
+       "itemId": 2044125675,
+       "x": 367.2,
+       "z": -387.2,
+       "category": "Recovery",
+       "kind": "objective"
+      },
+      {
+       "name": "R2A2_Recovery 2",
+       "itemId": 2184704383,
+       "x": 1754.1,
+       "z": 8.6,
+       "category": "Recovery",
+       "kind": "objective"
+      },
+      {
+       "name": "R2A2_Scenic 1",
+       "itemId": 2169936848,
+       "x": -1623.7,
+       "z": -1252.0,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Scenic 2",
+       "itemId": 1915263365,
+       "x": -1155.4,
+       "z": 928.2,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Scenic 3",
+       "itemId": 2409400752,
+       "x": -59.8,
+       "z": -463.7,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Scenic 4",
+       "itemId": 2047777189,
+       "x": 1558.4,
+       "z": 187.6,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Scenic 5",
+       "itemId": 1349678287,
+       "x": 368.5,
+       "z": 219.1,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Scenic 6",
+       "itemId": 1807855587,
+       "x": -25.7,
+       "z": 644.4,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Scenic 7",
+       "itemId": 2233101305,
+       "x": -762.1,
+       "z": -345.4,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Scenic 8",
+       "itemId": 1556559452,
+       "x": 706.9,
+       "z": 906.6,
+       "category": "Scenic",
+       "kind": "poi"
+      },
+      {
+       "name": "R2A2_Trail 1",
+       "itemId": 2633272869,
+       "x": -790.4,
+       "z": -1420.9,
+       "category": "Trail",
+       "kind": "objective"
+      },
+      {
+       "name": "R2A2_Trail 2",
+       "itemId": 2073309612,
+       "x": -1291.1,
+       "z": -652.8,
+       "category": "Trail",
+       "kind": "objective"
+      },
+      {
+       "name": "R2A2_Trail 3",
+       "itemId": 2728409084,
+       "x": -1722.2,
+       "z": 405.0,
+       "category": "Trail",
+       "kind": "objective"
+      },
+      {
+       "name": "R2A2_Trail 4",
+       "itemId": 2452553039,
+       "x": 430.9,
+       "z": -665.6,
+       "category": "Trail",
+       "kind": "objective"
+      },
+      {
+       "name": "R2A2_Trail 5",
+       "itemId": 1984922832,
+       "x": 690.2,
+       "z": 661.2,
+       "category": "Trail",
+       "kind": "objective"
+      }
+     ],
+     "mechanic": {
+      "name": "R1A1_CrazyGuenther",
+      "itemId": 2551448454,
+      "x": -457.4,
+      "z": 452.5
+     }
+    }
+   ]
+  }
+ ]
+}

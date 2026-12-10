@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Over The Hill – Save Unlocker</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M0 14 L5 6 L8 10 L11 4 L16 14 Z' fill='%2379a86b'/></svg>" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>Over The Hill <span>save unlocker</span></h1>
+      <div class="actions">
+        <button id="open-dir" class="primary">Open save folder…</button>
+        <label class="button" id="open-files-label">
+          Upload save folder…
+          <input id="open-files" type="file" webkitdirectory multiple hidden />
+        </label>
+        <span id="save-status" class="status">No save loaded. Browse the maps, or open your save folder.</span>
+      </div>
+    </header>
+    <main class="layout">
+      <aside class="sidebar">
+        <section>
+          <h2>Maps</h2>
+          <div id="area-list"></div>
+        </section>
+        <section id="area-panel"></section>
+        <section>
+          <h2>Fog of war</h2>
+          <label class="check"><input type="checkbox" id="fog-reveal" checked /> Reveal fog around discovered and completed points</label>
+          <label class="check"><input type="checkbox" id="fog-reset" /> Start this map's fog from scratch (drop explored areas)</label>
+          <label class="range">Reveal size <input type="range" id="fog-radius" min="0.5" max="2" step="0.1" value="1" /> <output id="fog-radius-out">1.0×</output></label>
+          <label class="check"><input type="checkbox" id="fog-show" checked /> Show fog on the map</label>
+        </section>
+        <section>
+          <h2>Write changes</h2>
+          <p class="hint" id="write-hint">Open a save first.</p>
+          <button id="write" class="primary" disabled>Save to folder</button>
+          <button id="download" disabled>Download as .zip</button>
+          <p class="hint">Close the game before writing. If Steam Cloud reports a conflict, keep the <em>local</em> files.</p>
+        </section>
+        <section class="legend">
+          <h2>Legend</h2>
+          <div><i class="dot s0"></i> undiscovered (not in save)</div>
+          <div><i class="dot s1"></i> discovered</div>
+          <div><i class="dot s2"></i> completed</div>
+          <p class="hint">Click a point to cycle its state. Scroll to zoom, drag to pan, double-click to reset the view.</p>
+        </section>
+      </aside>
+      <section class="map-wrap">
+        <canvas id="map"></canvas>
+        <div id="map-banner" class="banner" hidden></div>
+        <div id="tooltip" class="tooltip" hidden></div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

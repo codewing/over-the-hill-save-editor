@@ -1,0 +1,476 @@
+import './style.css';
+import init, { applyPlan, blankFog, decodeFog, encodeFog, fogToRgba, stampFog, summarizeSave, Zip } from './pkg/otu_core.js';
+import { MapView, type Marker } from './mapview';
+import { canWriteFolders, download, fromFileList, pickFolder, writeToFolder, type LoadedSave } from './saveio';
+import { CATEGORY_LABELS, type Area, type Category, type MapsData, type Plan, type Progress, type SaveSummary } from './types';
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+interface State {
+  data: MapsData;
+  areas: Area[];
+  current: Area;
+  loaded: LoadedSave | null;
+  summary: SaveSummary | null;
+  /** original progress from the save, by item id */
+  origProgress: Map<number, Progress>;
+  progress: Map<number, Progress>;
+  origUnlocked: Map<number, boolean>;
+  unlocked: Map<number, boolean>;
+  /** decoded original fog per area asset (only for files that exist) */
+  origFog: Map<string, Float32Array>;
+  resetFog: Set<string>;
+  /** maps the user explicitly locked: progress removed, fog file deleted */
+  wiped: Set<string>;
+  reveal: boolean;
+  radius: number;
+  showFog: boolean;
+}
+
+let S: State;
+let view: MapView;
+const images = new Map<string, HTMLImageElement>();
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  const cached = images.get(src);
+  if (cached) return Promise.resolve(cached);
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      images.set(src, img);
+      resolve(img);
+    };
+    img.onerror = reject;
+    img.src = `data/${src}`;
+  });
+}
+
+const prog = (id: number): Progress => S.progress.get(id) ?? 0;
+const isUnlocked = (a: Area) => S.unlocked.get(a.itemId) ?? false;
+
+function areaStats(a: Area) {
+  let done = 0;
+  let seen = 0;
+  for (const p of a.pois) {
+    const v = prog(p.itemId);
+    if (v === 2) done++;
+    if (v >= 1) seen++;
+  }
+  return { done, seen, total: a.pois.length };
+}
+
+// ---------- fog ----------
+
+function fogFor(a: Area): Float32Array {
+  const res = S.data.fogResolution;
+  const fresh = S.resetFog.has(a.asset) || S.wiped.has(a.asset);
+  const base = fresh ? blankFog() : S.origFog.get(a.asset) ?? blankFog();
+  if (!S.reveal) return base;
+  const b = a.bounds;
+  const pts: number[] = [];
+  const add = (x: number, z: number) =>
+    pts.push(((x - b.minX) / (b.maxX - b.minX)) * res, ((z - b.minZ) / (b.maxZ - b.minZ)) * res);
+  for (const p of a.pois) if (prog(p.itemId) >= 1) add(p.x, p.z);
+  // the mechanic shares one save entry across all maps: only reveal it on maps that are in use
+  const inUse = isUnlocked(a) || a.pois.some((p) => prog(p.itemId) >= 1);
+  if (a.mechanic && prog(a.mechanic.itemId) >= 1 && inUse) add(a.mechanic.x, a.mechanic.z);
+  return stampFog(base, new Float32Array(pts), S.radius);
+}
+
+// ---------- rendering ----------
+
+function renderAreaList() {
+  const el = $('area-list');
+  el.innerHTML = '';
+  for (const r of S.data.regions) {
+    const h = document.createElement('h3');
+    h.textContent = r.name;
+    el.append(h);
+    for (const a of r.areas) {
+      const st = areaStats(a);
+      const b = document.createElement('button');
+      b.className = 'area-btn' + (a === S.current ? ' active' : '');
+      const lock = S.loaded && !isUnlocked(a) && st.seen === 0 ? ' 🔒' : '';
+      b.innerHTML = `<span>${a.id} · ${a.name}${lock}</span><small>${st.done}/${st.total}</small>`;
+      b.onclick = () => selectArea(a);
+      el.append(b);
+    }
+  }
+}
+
+function stateButtons(onSet: (p: Progress) => void, current: Progress | 'mixed', disabled: boolean) {
+  const wrap = document.createElement('div');
+  wrap.className = 'seg';
+  (['Undiscovered', 'Discovered', 'Completed'] as const).forEach((label, i) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.className = `s${i}` + (current === i ? ' on' : '');
+    b.disabled = disabled;
+    b.onclick = () => onSet(i as Progress);
+    wrap.append(b);
+  });
+  return wrap;
+}
+
+function renderAreaPanel() {
+  const a = S.current;
+  const el = $('area-panel');
+  el.innerHTML = '';
+  const h = document.createElement('h2');
+  h.textContent = `${a.id} · ${a.name}`;
+  el.append(h);
+
+  if (S.loaded) {
+    const lab = document.createElement('label');
+    lab.className = 'check';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = isUnlocked(a);
+    cb.onchange = () => {
+      S.unlocked.set(a.itemId, cb.checked);
+      refresh();
+    };
+    lab.append(cb, document.createTextNode(' Map unlocked (unlock entry in the save)'));
+    el.append(lab);
+    const lock = document.createElement('button');
+    lock.className = 'danger';
+    lock.textContent = S.wiped.has(a.asset) ? 'Map will be locked and wiped on save' : 'Lock map & wipe its progress…';
+    lock.disabled = S.wiped.has(a.asset);
+    lock.onclick = () => {
+      if (!confirm(`Remove all progress and the explored fog for ${a.name}, and lock it?`)) return;
+      for (const p of a.pois) S.progress.set(p.itemId, 0);
+      S.unlocked.set(a.itemId, false);
+      S.wiped.add(a.asset);
+      refresh();
+    };
+    el.append(lock);
+  }
+  const disabled = false;
+
+  const cats = new Map<Category, number[]>();
+  for (const p of a.pois) {
+    if (!cats.has(p.category)) cats.set(p.category, []);
+    cats.get(p.category)!.push(p.itemId);
+  }
+  const rows: [string, number[]][] = [['Everything on this map', a.pois.map((p) => p.itemId)]];
+  for (const [c, ids] of cats) rows.push([CATEGORY_LABELS[c], ids]);
+  if (a.mechanic) rows.push(['Mechanic (shared by all maps)', [a.mechanic.itemId]]);
+
+  for (const [label, ids] of rows) {
+    const vals = ids.map(prog);
+    const done = vals.filter((v) => v === 2).length;
+    const same = vals.every((v) => v === vals[0]) ? vals[0] : 'mixed';
+    const row = document.createElement('div');
+    row.className = 'cat-row';
+    const t = document.createElement('div');
+    t.className = 'cat-title';
+    t.innerHTML = `<span>${label}</span><small>${done}/${ids.length} done</small>`;
+    row.append(
+      t,
+      stateButtons(
+        (p) => {
+          for (const id of ids) S.progress.set(id, p);
+          refresh();
+        },
+        same,
+        disabled,
+      ),
+    );
+    el.append(row);
+  }
+  ($('fog-reset') as HTMLInputElement).checked = S.resetFog.has(a.asset);
+}
+
+function markers(a: Area): Marker[] {
+  const ms: Marker[] = a.pois.map((p) => ({
+    itemId: p.itemId,
+    label: p.name.replace(/^R\dA\d_/, ''),
+    category: p.category,
+    x: p.x,
+    z: p.z,
+    progress: prog(p.itemId),
+  }));
+  if (a.mechanic) {
+    ms.push({ itemId: a.mechanic.itemId, label: 'Mechanic', category: 'Mechanic', x: a.mechanic.x, z: a.mechanic.z, progress: prog(a.mechanic.itemId) });
+  }
+  return ms;
+}
+
+function renderMap() {
+  const a = S.current;
+  view.dimmed = false;
+  view.setMarkers(markers(a));
+  view.setFog(S.showFog && S.loaded ? fogToRgba(fogFor(a)) : null, S.data.fogResolution);
+  const banner = $('map-banner');
+  if (!S.loaded) {
+    banner.textContent = 'Preview mode: open your save folder to load your progress and write changes.';
+    banner.hidden = false;
+  } else if (S.wiped.has(a.asset)) {
+    banner.textContent = 'This map will be locked and its progress removed when you save.';
+    banner.hidden = false;
+  } else if (!isUnlocked(a)) {
+    banner.textContent = 'No unlock entry for this map in your save yet. Tick "Map unlocked" to add one.';
+    banner.hidden = false;
+  } else {
+    banner.hidden = true;
+  }
+}
+
+function renderWriteHint() {
+  const hint = $('write-hint');
+  const w = $('write') as HTMLButtonElement;
+  const d = $('download') as HTMLButtonElement;
+  if (!S.loaded) {
+    hint.textContent = 'Open a save first.';
+    w.disabled = d.disabled = true;
+    return;
+  }
+  const out = buildOutput();
+  const n = out.changes;
+  hint.textContent = n ? `${n} change${n === 1 ? '' : 's'} pending.` : 'No changes yet.';
+  w.disabled = !S.loaded.dir || n === 0;
+  w.title = S.loaded.dir ? '' : 'Your browser cannot write into folders. Use the .zip download.';
+  d.disabled = n === 0;
+}
+
+function refresh() {
+  renderAreaList();
+  renderAreaPanel();
+  renderMap();
+  renderWriteHint();
+}
+
+async function selectArea(a: Area) {
+  S.current = a;
+  const img = await loadImage(a.image);
+  view.setArea(a, img);
+  refresh();
+}
+
+// ---------- output ----------
+
+function fogDiffers(a: Float32Array, b: Float32Array) {
+  if (a.length !== b.length) return true;
+  for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 1e-6) return true;
+  return false;
+}
+
+function buildOutput() {
+  const plan: Plan = { areas: [], items: [] };
+  const files = new Map<string, Uint8Array | string | null>();
+  let changes = 0;
+  const seenItems = new Set<number>();
+  const loaded = S.loaded!;
+
+  const kindOf = new Map<number, string>();
+  for (const a of S.areas) {
+    for (const p of a.pois) kindOf.set(p.itemId, p.kind);
+    if (a.mechanic) kindOf.set(a.mechanic.itemId, 'poi');
+  }
+
+  for (const a of S.areas) {
+    const unlocked = isUnlocked(a);
+    const wasUnlocked = S.origUnlocked.get(a.itemId) ?? false;
+    let touched = false;
+    for (const p of a.pois) {
+      const want = prog(p.itemId);
+      const was = S.origProgress.get(p.itemId) ?? 0;
+      if (want !== was) {
+        plan.items.push({ itemId: p.itemId, kind: p.kind, progress: want });
+        touched = true;
+        changes++;
+      }
+      seenItems.add(p.itemId);
+    }
+    if (unlocked) {
+      const st = areaStats(a);
+      if (touched || !wasUnlocked) {
+        plan.areas.push({ itemId: a.itemId, unlocked: true, completionRate: st.total ? st.done / st.total : 0 });
+      }
+    } else if (wasUnlocked) {
+      plan.areas.push({ itemId: a.itemId, unlocked: false });
+    }
+    if (unlocked !== wasUnlocked) changes++;
+
+    // fog
+    const path = `FogOfWar/${loaded.profile}_${a.asset}.fow`;
+    const orig = S.origFog.get(a.asset);
+    const next = fogFor(a);
+    const hasReveal = next.some((v) => v < 0.999);
+    if (S.wiped.has(a.asset) && !hasReveal) {
+      if (orig) {
+        files.set(path, null);
+        changes++;
+      }
+    } else if (orig ? fogDiffers(orig, next) : hasReveal) {
+      files.set(path, encodeFog(next));
+      changes++;
+    }
+  }
+  // the mechanic (shared id)
+  for (const a of S.areas) {
+    const m = a.mechanic;
+    if (!m || seenItems.has(m.itemId)) continue;
+    seenItems.add(m.itemId);
+    const want = prog(m.itemId);
+    if (want !== (S.origProgress.get(m.itemId) ?? 0)) {
+      plan.items.push({ itemId: m.itemId, kind: kindOf.get(m.itemId)!, progress: want });
+      changes++;
+    }
+  }
+  // keep the game from starting in a map that was just locked
+  const last = S.summary?.lastArea ?? null;
+  const lastArea = S.areas.find((a) => a.itemId === last);
+  if (lastArea && S.wiped.has(lastArea.asset)) {
+    const first = S.areas.find((a) => isUnlocked(a) && !S.wiped.has(a.asset));
+    if (first) plan.lastArea = first.itemId;
+  }
+
+  if (plan.items.length || plan.areas.length || plan.lastArea !== undefined) {
+    const text = applyPlan(loaded.saveText, JSON.stringify(plan));
+    files.set(`${loaded.profile}.json`, text);
+    files.set(`${loaded.profile}.json.bak`, text);
+  }
+  return { files, changes };
+}
+
+async function writeChanges(toZip: boolean) {
+  const loaded = S.loaded!;
+  const out = buildOutput();
+  const status = $('save-status');
+  try {
+    if (toZip || !loaded.dir) {
+      const zip = new Zip();
+      for (const [path, data] of out.files) {
+        // a zip cannot delete files: a fully fogged grid is the same as no exploration
+        const bytes = data === null ? encodeFog(blankFog()) : typeof data === 'string' ? new TextEncoder().encode(data) : data;
+        zip.add(`Saves/${path}`, bytes);
+      }
+      download(`over-the-hill-${loaded.profile}-saves.zip`, zip.finish());
+      status.textContent = 'Zip downloaded. Close the game, then extract it over the folder that contains "Saves".';
+    } else {
+      const backup = await writeToFolder(loaded.dir, { files: out.files });
+      status.textContent = `Saved into "${loaded.sourceLabel}". Old files were copied to ${backup}/.`;
+      // the written state becomes the new baseline
+      const saveText = out.files.get(`${loaded.profile}.json`);
+      if (typeof saveText === 'string') loaded.saveText = saveText;
+      for (const a of S.areas) {
+        const data = out.files.get(`FogOfWar/${loaded.profile}_${a.asset}.fow`);
+        if (data === null) loaded.fogs.delete(a.asset);
+        else if (data instanceof Uint8Array) loaded.fogs.set(a.asset, data);
+      }
+      adoptSave(loaded);
+    }
+  } catch (e) {
+    status.textContent = `Could not write: ${(e as Error).message}`;
+  }
+  refresh();
+}
+
+// ---------- loading ----------
+
+function adoptSave(loaded: LoadedSave) {
+  const summary: SaveSummary = JSON.parse(summarizeSave(loaded.saveText));
+  S.loaded = loaded;
+  S.summary = summary;
+  S.origProgress = new Map(Object.entries(summary.items).map(([id, v]) => [Number(id), v.progress]));
+  S.progress = new Map(S.origProgress);
+  S.origUnlocked = new Map(Object.entries(summary.areas).map(([id, v]) => [Number(id), v.unlocked]));
+  S.unlocked = new Map(S.origUnlocked);
+  S.origFog = new Map();
+  S.resetFog = new Set();
+  S.wiped = new Set();
+  for (const [asset, bytes] of loaded.fogs) {
+    try {
+      S.origFog.set(asset, decodeFog(bytes));
+    } catch {
+      /* ignore unreadable fog files */
+    }
+  }
+  const last = S.areas.find((a) => a.itemId === summary.lastArea);
+  if (last && last !== S.current) void selectArea(last);
+}
+
+async function open(get: () => Promise<LoadedSave>) {
+  const status = $('save-status');
+  try {
+    const loaded = await get();
+    adoptSave(loaded);
+    status.textContent = `Loaded profile "${loaded.profile}" from "${loaded.sourceLabel}"${loaded.dir ? '' : ' (read-only: changes are downloaded as a .zip)'}.`;
+    refresh();
+  } catch (e) {
+    if ((e as DOMException).name === 'AbortError') return;
+    status.textContent = `Could not open the save: ${(e as Error).message}`;
+    console.error(e);
+  }
+}
+
+async function main() {
+  await init();
+  const data: MapsData = await (await fetch('data/maps.json')).json();
+  const areas = data.regions.flatMap((r) => r.areas);
+  S = {
+    data,
+    areas,
+    current: areas[0],
+    loaded: null,
+    summary: null,
+    origProgress: new Map(),
+    progress: new Map(),
+    origUnlocked: new Map(),
+    unlocked: new Map(),
+    origFog: new Map(),
+    resetFog: new Set(),
+    wiped: new Set(),
+    reveal: true,
+    radius: 1,
+    showFog: true,
+  };
+  view = new MapView($('map') as HTMLCanvasElement, $('tooltip'));
+  view.onClick = (m) => {
+    S.progress.set(m.itemId, ((prog(m.itemId) + 1) % 3) as Progress);
+    refresh();
+  };
+
+  const openDir = $('open-dir') as HTMLButtonElement;
+  if (canWriteFolders) openDir.onclick = () => open(pickFolder);
+  else openDir.hidden = true;
+  const files = $('open-files') as HTMLInputElement;
+  files.onchange = () => {
+    const list = Array.from(files.files ?? []);
+    files.value = '';
+    if (list.length) void open(() => fromFileList(list));
+  };
+
+  const reveal = $('fog-reveal') as HTMLInputElement;
+  reveal.onchange = () => {
+    S.reveal = reveal.checked;
+    refresh();
+  };
+  const reset = $('fog-reset') as HTMLInputElement;
+  reset.onchange = () => {
+    if (reset.checked) S.resetFog.add(S.current.asset);
+    else S.resetFog.delete(S.current.asset);
+    refresh();
+  };
+  const radius = $('fog-radius') as HTMLInputElement;
+  radius.oninput = () => {
+    S.radius = Number(radius.value);
+    $('fog-radius-out').textContent = `${S.radius.toFixed(1)}×`;
+    refresh();
+  };
+  const show = $('fog-show') as HTMLInputElement;
+  show.onchange = () => {
+    S.showFog = show.checked;
+    renderMap();
+  };
+  ($('write') as HTMLButtonElement).onclick = () => writeChanges(false);
+  ($('download') as HTMLButtonElement).onclick = () => writeChanges(true);
+
+  await selectArea(S.current);
+}
+
+main().catch((e) => {
+  $('save-status').textContent = `Failed to start: ${(e as Error).message}`;
+  console.error(e);
+});

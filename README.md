@@ -1,0 +1,80 @@
+# Over The Hill – save editor
+
+A small web app for editing your *Over The Hill* save: see every map with its cabins, points of
+interest, scenic spots, trails, recoveries, portals and the mechanic, click to mark them
+undiscovered / discovered / completed, and reveal the fog of war around them.
+
+Everything runs in your browser; your save never leaves your machine.
+
+## Using it
+
+1. **Close the game.**
+2. Open the app and pick your profile's `Saves` folder, e.g.
+   `~/.config/unity3d/Funselektor/over the hill/Steam/<steam id>/Saves` on Linux.
+   - Chromium-based browsers (**Open save folder…**) can write the changes straight back.
+     Every file that gets replaced is first copied to `Saves/unlocker-backups/<time>/`.
+   - Other browsers (**Upload save folder…**) get a `.zip` to extract over the folder that contains `Saves`.
+3. Pick a map on the left and click points on the map, or set whole categories at once.
+4. **Save to folder** / **Download as .zip**.
+5. If Steam Cloud reports a conflict on the next launch, keep the **local** files.
+
+What it changes:
+
+- `<Profile>.json` (and `.bak`): `PointOfInterestData` / `ObjectiveData` entries for the points you
+  edit, `AreaItem` unlock entries, and the map's completion rate. Everything else (vehicles,
+  money, liveries, unknown entries) is kept byte-for-byte.
+- `FogOfWar/<Profile>_<Map>.fow`: circles revealed around every discovered/completed point,
+  on top of what you already explored (or from scratch, if you tick that option).
+- **Lock map & wipe its progress** removes that map's points, its unlock entry and its fog file.
+  Nothing is removed unless you use it.
+
+Notes:
+
+- The mechanic is a single save entry shared by every map; its fog is only revealed on maps
+  you have unlocked or have progress on.
+- Rewards (money, items) for points are granted by the game when you do them, not by this tool.
+
+## Project layout
+
+| Path | What |
+| --- | --- |
+| `core/` | Rust crate compiled to WebAssembly: save JSON editing (order-preserving), fog grids, zip writer. `cargo test` |
+| `web/` | Vite + TypeScript UI (canvas map, sidebar, File System Access / upload + zip) |
+| `web/public/data/` | Map data extracted from the game: `maps.json` and a relief image per map |
+| `tools/` | Pure-Python extractor that produces `web/public/data` from a game install |
+
+## Development
+
+Needs Rust with the `wasm32-unknown-unknown` target, [`wasm-pack`](https://rustwasm.github.io/wasm-pack/) and Node 20+.
+
+```sh
+cd web
+npm install
+npm run dev      # builds the wasm core, starts Vite
+npm run build    # production build in web/dist (static, deploy anywhere)
+npm test         # Rust unit tests
+```
+
+Pushing to `main` deploys to GitHub Pages via `.github/workflows/pages.yml`
+(enable Pages with source "GitHub Actions" in the repository settings).
+
+### Refreshing the map data after a game update
+
+```sh
+python3 tools/extract_data.py "/path/to/steamapps/common/over the hill" web/public/data
+# add --no-images to only refresh maps.json (the relief images take a few minutes)
+```
+
+The extractor reads the Addressables bundles directly (UnityFS + LZ4 + SerializedFile type trees),
+finds each point's world position in the map scenes, and renders a hillshade from the terrain
+heightmaps. Map bounds are taken from the terrain tiles; the 512×512 fog grid spans the same area.
+
+## File formats (as far as this tool needs them)
+
+- **Save**: JSON. `Profile.Inventory.VirtualItems[]` holds `{Type, Data}` entries;
+  `Data.ItemId` is the id of the game's ScriptableObject (e.g. `R1A1_Cabin3`).
+  `State` 1 = discovered, 2 = visited; `Completed: true` once done.
+- **Fog**: 512 × 512 little-endian `f32`, 1.0 = fogged, 0.0 = revealed. Row 0 is the south edge
+  (lowest world Z), column 0 the west edge; one cell is 4000 m / 512 ≈ 7.8 m.
+
+This is an unofficial fan tool, not affiliated with Funselektor.
