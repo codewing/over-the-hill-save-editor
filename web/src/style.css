@@ -48,13 +48,16 @@ body {
 }
 
 .actions {
+  margin-left: auto;
   display: flex;
+  flex: none;
   align-items: center;
   gap: 10px;
   min-width: 0;
 }
 
 .status {
+  min-width: 0;
   color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -214,10 +217,6 @@ button.primary {
   margin: 6px 0;
 }
 
-#write,
-#download {
-  margin: 4px 6px 4px 0;
-}
 
 .legend div {
   display: flex;
@@ -382,4 +381,55 @@ button.danger {
 
 .about .build a {
   color: inherit;
+}
+
+.dialog {
+  max-width: 600px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px 24px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.dialog::backdrop {
+  background: rgba(40, 36, 28, 0.35);
+}
+
+.dialog h2 {
+  margin: 0 0 10px;
+  font-size: 17px;
+}
+
+.dialog ol {
+  padding-left: 20px;
+}
+
+.dialog li {
+  margin: 4px 0;
+}
+
+.dialog code {
+  font-size: 12.5px;
+  background: #ece6d6;
+  padding: 1px 4px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+
+.dialog .paths dt {
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.dialog .paths dd {
+  margin: 2px 0 0;
+}
+
+.dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
 }

@@ -9,13 +9,11 @@
   <body>
     <header class="topbar">
       <h1>Over The Hill <span>save manager</span></h1>
+      <span id="save-status" class="status">No save loaded. Browse the maps, or import your save.</span>
       <div class="actions">
-        <button id="open-dir" class="primary">Open save folder…</button>
-        <label class="button" id="open-files-label">
-          Upload save folder…
-          <input id="open-files" type="file" webkitdirectory multiple hidden />
-        </label>
-        <span id="save-status" class="status">No save loaded. Browse the maps, or open your save folder.</span>
+        <button id="import">Import save…</button>
+        <button id="export" class="primary" disabled title="Import a save first">Export save</button>
+        <input id="open-files" type="file" webkitdirectory multiple hidden />
       </div>
     </header>
     <main class="layout">
@@ -31,13 +29,6 @@
           <label class="check"><input type="checkbox" id="fog-reset" /> Start this map's fog from scratch (drop explored areas)</label>
           <label class="range">Reveal size <input type="range" id="fog-radius" min="0.5" max="2" step="0.1" value="1" /> <output id="fog-radius-out">1.0×</output></label>
           <label class="check"><input type="checkbox" id="fog-show" checked /> Show fog on the map</label>
-        </section>
-        <section>
-          <h2>Write changes</h2>
-          <p class="hint" id="write-hint">Open a save first.</p>
-          <button id="write" class="primary" disabled>Save to folder</button>
-          <button id="download" disabled>Download as .zip</button>
-          <p class="hint">Close the game and <strong>back up your Saves folder</strong> before writing. If Steam Cloud reports a conflict, keep the <em>local</em> files.</p>
         </section>
         <section class="legend">
           <h2>Unlockables</h2>
@@ -66,6 +57,39 @@
         <div id="tooltip" class="tooltip" hidden></div>
       </section>
     </main>
+    <dialog id="import-dialog" class="dialog">
+      <h2>Import your save</h2>
+      <p>Choose the <strong>Saves</strong> folder of your profile. It contains <code>Player1.json</code> and a <code>FogOfWar</code> folder.</p>
+      <dl class="paths">
+        <dt>Windows</dt>
+        <dd><code>%USERPROFILE%\AppData\LocalLow\Funselektor\over the hill\Steam\<em>&lt;number&gt;</em>\Saves</code></dd>
+        <dt>Linux</dt>
+        <dd><code>~/.config/unity3d/Funselektor/over the hill/Steam/<em>&lt;number&gt;</em>/Saves</code></dd>
+      </dl>
+      <p class="hint"><em>&lt;number&gt;</em> is your Steam account id. Hidden folders (<code>AppData</code>, <code>.config</code>): paste the path into the folder dialog's address bar, or press Ctrl+L / Ctrl+H.</p>
+      <p class="hint">Everything stays in your browser: the files are read locally, nothing is uploaded anywhere, even if the browser asks to “upload” them.</p>
+      <div class="dialog-buttons">
+        <button value="cancel" data-close>Cancel</button>
+        <button id="import-pick" class="primary">Choose Saves folder…</button>
+      </div>
+    </dialog>
+    <dialog id="export-dialog" class="dialog">
+      <h2>Your save is downloading</h2>
+      <p>The file <code id="export-name">saves.zip</code> contains your changed files in a <code>Saves</code> folder. To use it:</p>
+      <ol>
+        <li><strong>Close the game</strong> and wait for Steam Cloud to finish syncing.</li>
+        <li><strong>Back up your Saves folder</strong>: copy it somewhere safe.</li>
+        <li>Extract the zip into the folder that <em>contains</em> <code>Saves</code> (the <em>&lt;number&gt;</em> folder from the import step), and replace the existing files.</li>
+        <li>Start the game. If Steam Cloud reports a conflict, keep the <strong>local</strong> files.</li>
+      </ol>
+      <div id="export-direct" hidden>
+        <p class="hint">Your browser can also write the changes straight into the folder you imported from; the old files are copied to <code>unlocker-backups/</code> in it first.</p>
+      </div>
+      <div class="dialog-buttons">
+        <button id="export-write" hidden>Write into the folder instead</button>
+        <button class="primary" data-close>Done</button>
+      </div>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

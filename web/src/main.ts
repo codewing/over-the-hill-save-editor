@@ -244,7 +244,7 @@ function renderMap() {
   view.setFog(S.showFog ? fogToRgba(fogFor(a)) : null, S.data.fogResolution);
   const banner = $('map-banner');
   if (!S.loaded) {
-    banner.textContent = 'Preview mode: open your save folder to load your progress and write changes.';
+    banner.textContent = 'Preview mode: import your save to load your progress and export changes.';
     banner.hidden = false;
   } else if (S.wiped.has(a.asset)) {
     banner.textContent = 'This map will be locked and its progress removed when you save.';
@@ -257,28 +257,25 @@ function renderMap() {
   }
 }
 
-function renderWriteHint() {
-  const hint = $('write-hint');
-  const w = $('write') as HTMLButtonElement;
-  const d = $('download') as HTMLButtonElement;
+function renderExportButton() {
+  const b = $('export') as HTMLButtonElement;
   if (!S.loaded) {
-    hint.textContent = 'Open a save first.';
-    w.disabled = d.disabled = true;
+    b.disabled = true;
+    b.textContent = 'Export save';
+    b.title = 'Import a save first';
     return;
   }
-  const out = buildOutput();
-  const n = out.changes;
-  hint.textContent = n ? `${n} change${n === 1 ? '' : 's'} pending.` : 'No changes yet.';
-  w.disabled = !S.loaded.dir || n === 0;
-  w.title = S.loaded.dir ? '' : 'Your browser cannot write into folders. Use the .zip download.';
-  d.disabled = n === 0;
+  const n = buildOutput().changes;
+  b.disabled = n === 0;
+  b.textContent = n ? `Export save (${n} change${n === 1 ? '' : 's'})` : 'Export save';
+  b.title = n ? 'Download the changed save as a .zip' : 'No changes yet';
 }
 
 function refresh() {
   renderAreaList();
   renderAreaPanel();
   renderMap();
-  renderWriteHint();
+  renderExportButton();
 }
 
 async function selectArea(a: Area) {
@@ -377,21 +374,34 @@ function buildOutput() {
   return { files, changes };
 }
 
-async function writeChanges(toZip: boolean) {
+/** Download the changed files as a zip right away, then show how to install it. */
+function exportZip() {
+  const loaded = S.loaded!;
+  const out = buildOutput();
+  try {
+    const zip = new Zip();
+    for (const [path, data] of out.files) {
+      // a zip cannot delete files: a fully fogged grid is the same as no exploration
+      const bytes = data === null ? encodeFog(blankFog()) : typeof data === 'string' ? new TextEncoder().encode(data) : data;
+      zip.add(`Saves/${path}`, bytes);
+    }
+    const name = `over-the-hill-${loaded.profile}-saves.zip`;
+    download(name, zip.finish());
+    $('export-name').textContent = name;
+    $('export-direct').hidden = $('export-write').hidden = !loaded.dir;
+    ($('export-dialog') as HTMLDialogElement).showModal();
+    $('save-status').textContent = `Downloaded ${name}.`;
+  } catch (e) {
+    $('save-status').textContent = `Could not export: ${(e as Error).message}`;
+  }
+}
+
+async function writeChanges() {
   const loaded = S.loaded!;
   const out = buildOutput();
   const status = $('save-status');
   try {
-    if (toZip || !loaded.dir) {
-      const zip = new Zip();
-      for (const [path, data] of out.files) {
-        // a zip cannot delete files: a fully fogged grid is the same as no exploration
-        const bytes = data === null ? encodeFog(blankFog()) : typeof data === 'string' ? new TextEncoder().encode(data) : data;
-        zip.add(`Saves/${path}`, bytes);
-      }
-      download(`over-the-hill-${loaded.profile}-saves.zip`, zip.finish());
-      status.textContent = 'Zip downloaded. Close the game, then extract it over the folder that contains "Saves".';
-    } else {
+    if (loaded.dir) {
       const backup = await writeToFolder(loaded.dir, { files: out.files });
       status.textContent = `Saved into "${loaded.sourceLabel}". Old files were copied to ${backup}/.`;
       // the written state becomes the new baseline
@@ -439,7 +449,7 @@ async function open(get: () => Promise<LoadedSave>) {
   try {
     const loaded = await get();
     adoptSave(loaded);
-    status.textContent = `Loaded profile "${loaded.profile}" from "${loaded.sourceLabel}"${loaded.dir ? '' : ' (read-only: changes are downloaded as a .zip)'}.`;
+    status.textContent = `Loaded profile "${loaded.profile}" from "${loaded.sourceLabel}".`;
     refresh();
   } catch (e) {
     if ((e as DOMException).name === 'AbortError') return;
@@ -488,9 +498,26 @@ async function main() {
     refresh();
   };
 
-  const openDir = $('open-dir') as HTMLButtonElement;
-  if (canWriteFolders) openDir.onclick = () => open(pickFolder);
-  else openDir.hidden = true;
+  // dialogs: buttons with data-close close their dialog, as does a click on the backdrop
+  for (const d of document.querySelectorAll<HTMLDialogElement>('dialog')) {
+    d.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      if (t === d || t.closest('[data-close]')) d.close();
+    });
+  }
+  const importDialog = $('import-dialog') as HTMLDialogElement;
+  $('import').onclick = () => importDialog.showModal();
+  $('import-pick').onclick = () => {
+    importDialog.close();
+    // folder access (Chromium) allows writing back directly; otherwise read the files
+    if (canWriteFolders) void open(pickFolder);
+    else ($('open-files') as HTMLInputElement).click();
+  };
+  $('export').onclick = () => exportZip();
+  $('export-write').onclick = () => {
+    ($('export-dialog') as HTMLDialogElement).close();
+    void writeChanges();
+  };
   const files = $('open-files') as HTMLInputElement;
   files.onchange = () => {
     const list = Array.from(files.files ?? []);
@@ -540,8 +567,6 @@ async function main() {
     row.append(sw, document.createTextNode(` ${g.label}`));
     legend.append(row);
   }
-  ($('write') as HTMLButtonElement).onclick = () => writeChanges(false);
-  ($('download') as HTMLButtonElement).onclick = () => writeChanges(true);
 
   await selectArea(S.current);
 }

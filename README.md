@@ -17,13 +17,14 @@ get it back. Turns out it works quite nicely.
 ## Using it
 
 1. **Close the game.**
-2. Open the app and pick your profile's `Saves` folder, e.g.
-   `~/.config/unity3d/Funselektor/over the hill/Steam/<steam id>/Saves` on Linux.
-   - Chromium-based browsers (**Open save folder…**) can write the changes straight back.
-     Every file that gets replaced is first copied to `Saves/unlocker-backups/<time>/`.
-   - Other browsers (**Upload save folder…**) get a `.zip` to extract over the folder that contains `Saves`.
+2. Click **Import save…** and pick your profile's `Saves` folder:
+   - Windows: `%USERPROFILE%\AppData\LocalLow\Funselektor\over the hill\Steam\<steam id>\Saves`
+   - Linux: `~/.config/unity3d/Funselektor/over the hill/Steam/<steam id>/Saves`
 3. Pick a map on the left and click points on the map, or set whole categories at once.
-4. **Save to folder** / **Download as .zip**.
+4. Click **Export save**: it downloads a `.zip` with the changed files in a `Saves` folder. Back up your
+   `Saves` folder, then extract the zip into the folder that contains `Saves`.
+   In Chromium-based browsers the export dialog also offers to write straight into the imported folder;
+   every file that gets replaced is first copied to `Saves/unlocker-backups/<time>/`.
 5. If Steam Cloud reports a conflict on the next launch, keep the **local** files.
 
 What it changes:
