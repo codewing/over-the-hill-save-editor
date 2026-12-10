@@ -87,6 +87,9 @@ pub struct Plan {
     /// Vehicles to add to or remove from `Inventory.Items`.
     #[serde(default)]
     pub vehicles: Vec<VehicleChange>,
+    /// Parts to add (if missing), for every vehicle owned after `vehicles` is applied.
+    #[serde(default)]
+    pub add_parts: Vec<u64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -97,6 +100,9 @@ pub struct VehicleChange {
     /// Tools a newly added vehicle starts with.
     #[serde(default)]
     pub toolset_ids: Vec<u64>,
+    /// Owned parts (`VehicleSpecificItem` entries) a newly added vehicle gets too.
+    #[serde(default)]
+    pub part_ids: Vec<u64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -271,10 +277,23 @@ pub fn apply(text: &str, plan: &Plan) -> Result<String, String> {
         for change in &plan.vehicles {
             let pos = inv.iter().position(|e| entry_type(e) == VEHICLE_TYPE && item_id(e) == Some(change.item_id));
             match (change.owned, pos) {
-                (true, None) => inv.push(json!({
-                    "Type": VEHICLE_TYPE,
-                    "Data": { "ItemId": change.item_id, "Count": 1, "ToolsetIDs": change.toolset_ids },
-                })),
+                (true, None) => {
+                    inv.push(json!({
+                        "Type": VEHICLE_TYPE,
+                        "Data": { "ItemId": change.item_id, "Count": 1, "ToolsetIDs": change.toolset_ids },
+                    }));
+                    for e in inv.iter_mut() {
+                        let is_part = item_id(e).is_some_and(|id| change.part_ids.contains(&id));
+                        if entry_type(e) != VEHICLE_SPECIFIC_TYPE || !is_part {
+                            continue;
+                        }
+                        if let Some(states) = e.pointer_mut("/Data/VehicleStates").and_then(Value::as_array_mut) {
+                            if !states.iter().any(|st| st["VehicleItemId"].as_u64() == Some(change.item_id)) {
+                                states.push(json!({ "VehicleItemId": change.item_id, "Count": 1 }));
+                            }
+                        }
+                    }
+                }
                 (false, Some(i)) => {
                     // never take away the vehicle the player is driving
                     if inv[i].pointer("/Data/InUse").and_then(Value::as_bool) == Some(true) {
@@ -290,6 +309,18 @@ pub fn apply(text: &str, plan: &Plan) -> Result<String, String> {
                 }
                 _ => {}
             }
+        }
+    }
+
+    if !plan.add_parts.is_empty() {
+        let inv = inventory_items(&mut save)?;
+        let vehicles: Vec<u64> = inv.iter().filter(|e| entry_type(e) == VEHICLE_TYPE).filter_map(item_id).collect();
+        for &part in &plan.add_parts {
+            if inv.iter().any(|e| entry_type(e) == VEHICLE_SPECIFIC_TYPE && item_id(e) == Some(part)) {
+                continue;
+            }
+            let states: Vec<Value> = vehicles.iter().map(|v| json!({ "VehicleItemId": v, "Count": 1 })).collect();
+            inv.push(json!({ "Type": VEHICLE_SPECIFIC_TYPE, "Data": { "ItemId": part, "VehicleStates": states } }));
         }
     }
 
@@ -346,9 +377,9 @@ mod tests {
     fn apply_adds_and_removes_vehicles() {
         let plan = Plan {
             vehicles: vec![
-                VehicleChange { item_id: 50, owned: false, toolset_ids: vec![] },
-                VehicleChange { item_id: 51, owned: false, toolset_ids: vec![] },
-                VehicleChange { item_id: 52, owned: true, toolset_ids: vec![9] },
+                VehicleChange { item_id: 50, owned: false, toolset_ids: vec![], part_ids: vec![] },
+                VehicleChange { item_id: 51, owned: false, toolset_ids: vec![], part_ids: vec![] },
+                VehicleChange { item_id: 52, owned: true, toolset_ids: vec![9], part_ids: vec![70] },
             ],
             ..Plan::default()
         };
@@ -358,7 +389,18 @@ mod tests {
         assert!(s.owned.contains_key("51"), "the vehicle in use is kept");
         assert_eq!(s.owned["52"], 1);
         assert!(out.contains(r#"{"ItemId":52,"Count":1,"ToolsetIDs":[9]}"#));
-        assert!(out.contains(r#""VehicleStates":[{"VehicleItemId":51,"Count":1}]"#));
+        assert!(out.contains(r#""VehicleStates":[{"VehicleItemId":51,"Count":1},{"VehicleItemId":52,"Count":1}]"#));
+    }
+
+    #[test]
+    fn apply_adds_parts_for_every_vehicle() {
+        let plan = Plan { add_parts: vec![70, 71], ..Plan::default() };
+        let out = apply(SAVE, &plan).unwrap();
+        // 70 is owned already and stays as it was
+        assert!(out.contains(r#"{"ItemId":70,"VehicleStates":[{"VehicleItemId":50,"Count":1},{"VehicleItemId":51,"Count":1}]}"#));
+        assert!(out.contains(
+            r#"{"Type":"VehicleSpecificItem, Assembly-CSharp","Data":{"ItemId":71,"VehicleStates":[{"VehicleItemId":50,"Count":1},{"VehicleItemId":51,"Count":1}]}}"#
+        ));
     }
 
     #[test]

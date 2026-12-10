@@ -137,7 +137,7 @@ def describe_item(files, f, o, strings):
     title = strings.get(v.get('Name', {}).get('m_TableEntryReference', {}).get('m_KeyId'), '') or name
     if 'CosmeticType' in v:
         ct = v['CosmeticType']
-        d = {'kind': 'accessory', 'name': title, 'slot': SLOTS.get(ct, 'Part'), 'slotId': ct}
+        d = {'kind': 'accessory', 'name': title, 'slot': SLOTS.get(ct, 'Part'), 'slotId': ct, 'itemId': v['ItemId']}
     elif 'CountryCode' in v:
         d = {'kind': 'vehicle', 'name': title, 'itemId': v['ItemId']}
     elif 'sceneReference' in v:
@@ -169,6 +169,16 @@ def rewards_of(files, f, info, strings):
                     d['repeat'] = True
                 out.append(d)
     return out
+
+
+def cosmetic_item_ids(so):
+    """Item ids of every vehicle part (accessories), as opposed to per-vehicle upgrades."""
+    out = []
+    for o in so.objects:
+        t = so.types[o[3]]
+        if t.classID == 114 and any(x[2] == 'CosmeticType' for x in t.nodes if x[0] == 1):
+            out.append(so.read(o)['ItemId'])
+    return sorted(out)
 
 
 def item_ids_by_name(so, names):
@@ -277,7 +287,9 @@ def main(game, out):
     ids = item_ids_by_name(files.get(so_name), ('Money', 'Portable_winch'))
     result = {'version': 3, 'fogResolution': 512, 'slots': SLOTS, 'moneyItemId': ids.get('Money'),
               # unused vehicles in saves carry just the portable winch as their toolset
-              'winchItemId': ids.get('Portable_winch'), 'regions': []}
+              'winchItemId': ids.get('Portable_winch'),
+              # a vehicle the tool adds gets every owned part of these (other entries are per-vehicle upgrades)
+              'cosmeticItemIds': cosmetic_item_ids(files.get(so_name)), 'regions': []}
     for rid, rname in REGIONS.items():
         bpath = glob.glob(os.path.join(aa, 'r%s_%s_scenes_all_*.bundle' % (rid[1:], rname.lower())))[0]
         bundle = Bundle(bpath)

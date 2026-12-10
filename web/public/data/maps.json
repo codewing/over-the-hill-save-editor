@@ -19,6 +19,198 @@
  },
  "moneyItemId": 1608550983,
  "winchItemId": 2317836723,
+ "cosmeticItemIds": [
+  1058857562,
+  1157697193,
+  1246763350,
+  1252399696,
+  1271257327,
+  1282610331,
+  1336553944,
+  1341452526,
+  1345851068,
+  1390508814,
+  1391580136,
+  1409488183,
+  1446840145,
+  1469381514,
+  1496181415,
+  1544363213,
+  1570524396,
+  1577860020,
+  1591184657,
+  1600042212,
+  1613960288,
+  1631042521,
+  1638208364,
+  1668824796,
+  1712467787,
+  1718466044,
+  1756279490,
+  1762552491,
+  1791770205,
+  1794962253,
+  1799703386,
+  1802891673,
+  1803242480,
+  1828137349,
+  1845047666,
+  1861438385,
+  1871196454,
+  1878157645,
+  1907278087,
+  1932940717,
+  1934081439,
+  1952257607,
+  1987289783,
+  1988518588,
+  2016773008,
+  2016844261,
+  2020516196,
+  2023484620,
+  2041092171,
+  2073995297,
+  2086845792,
+  2133658827,
+  2135401100,
+  2143545512,
+  2150790501,
+  2154222459,
+  2161328350,
+  2191801555,
+  2214287887,
+  2227690346,
+  2234257000,
+  2235095428,
+  2238870993,
+  2247201091,
+  2249697169,
+  2258050032,
+  2263838515,
+  2268347193,
+  2272615151,
+  2283901947,
+  2292871810,
+  2293667268,
+  2310985251,
+  2318692073,
+  2323320406,
+  2327053616,
+  2349686661,
+  2375370513,
+  2376616555,
+  2383625136,
+  2393730593,
+  2400347625,
+  2404384675,
+  2405705410,
+  2417968644,
+  2427782803,
+  2452964728,
+  2452984801,
+  2468692344,
+  2480133036,
+  2485859301,
+  2504281102,
+  2508501354,
+  2513861343,
+  2524073732,
+  2557563859,
+  2564047870,
+  2567631570,
+  2589312632,
+  2594319430,
+  2615847919,
+  2616701851,
+  2626633432,
+  2627262099,
+  2646395413,
+  2655750352,
+  2659571908,
+  2666376772,
+  2724069072,
+  2740750955,
+  2751510839,
+  2751886749,
+  2771653254,
+  2771791156,
+  2781862655,
+  2787926403,
+  2796380315,
+  2806263253,
+  2814541033,
+  2826595923,
+  2833792802,
+  2885773951,
+  2886100297,
+  2912241403,
+  2919489103,
+  2920863285,
+  2960871481,
+  2982588297,
+  2995334329,
+  3003061624,
+  3004449906,
+  3010393760,
+  3015789526,
+  3021895969,
+  3024677586,
+  3025295683,
+  3054536049,
+  3057488404,
+  3083956934,
+  3094406027,
+  3098014576,
+  3106137998,
+  3117195162,
+  3120886791,
+  3126085195,
+  3128141440,
+  3158723573,
+  3160637481,
+  3172462648,
+  3179273176,
+  3191874815,
+  3192460075,
+  3207310395,
+  3217833354,
+  3231319523,
+  3235940822,
+  3238315710,
+  3250223662,
+  3270168488,
+  3277887484,
+  3287975291,
+  3343483591,
+  3359810739,
+  3370309071,
+  3416375832,
+  3444195680,
+  3461162295,
+  3480199623,
+  3498387764,
+  3524770717,
+  3561647872,
+  3592954415,
+  3598237412,
+  3660352652,
+  3697646922,
+  3756393217,
+  3774652086,
+  3780138146,
+  3812523733,
+  3823205236,
+  3825002035,
+  3830743480,
+  3837972046,
+  3883087761,
+  3894629903,
+  3912776600,
+  3930238507,
+  4010936324,
+  4083416283,
+  4202446733
+ ],
  "regions": [
   {
    "id": "R1",
@@ -187,6 +379,7 @@
          "name": "Sasquatch Antenna",
          "slot": "Antenna",
          "slotId": 12,
+         "itemId": 1391580136,
          "count": 1
         },
         {
@@ -210,6 +403,7 @@
          "name": "Jerry Cans",
          "slot": "Side tool",
          "slotId": 3,
+         "itemId": 3837972046,
          "count": 1
         },
         {
@@ -233,6 +427,7 @@
          "name": "Side Steps - Black",
          "slot": "Side steps",
          "slotId": 11,
+         "itemId": 1336553944,
          "count": 1
         },
         {
@@ -256,6 +451,7 @@
          "name": "Squeaky Horn",
          "slot": "Horn",
          "slotId": 14,
+         "itemId": 1794962253,
          "count": 1
         },
         {
@@ -279,6 +475,7 @@
          "name": "Beacons - Amber",
          "slot": "Lights",
          "slotId": 9,
+         "itemId": 2227690346,
          "count": 1
         },
         {
@@ -302,6 +499,7 @@
          "name": "Bull Bar Type 1 - Black",
          "slot": "Front bar",
          "slotId": 1,
+         "itemId": 1802891673,
          "count": 1
         },
         {
@@ -325,6 +523,7 @@
          "name": "Camping Gear",
          "slot": "Roof",
          "slotId": 7,
+         "itemId": 1246763350,
          "count": 1
         },
         {
@@ -337,6 +536,7 @@
          "name": "Camping Gear",
          "slot": "Bed",
          "slotId": 8,
+         "itemId": 1762552491,
          "count": 1,
          "hidden": true
         }
@@ -356,6 +556,7 @@
          "name": "Ladder",
          "slot": "Rear",
          "slotId": 2,
+         "itemId": 2751510839,
          "count": 1
         },
         {
@@ -379,6 +580,7 @@
          "name": "Festive Lights",
          "slot": "Front plate",
          "slotId": 4,
+         "itemId": 3524770717,
          "count": 1
         },
         {
@@ -391,6 +593,7 @@
          "name": "Festive Lights",
          "slot": "Rear plate / hitch",
          "slotId": 5,
+         "itemId": 1845047666,
          "count": 1,
          "hidden": true
         }
@@ -410,6 +613,7 @@
          "name": "Bull Horns",
          "slot": "Hood",
          "slotId": 6,
+         "itemId": 2247201091,
          "count": 1
         },
         {
@@ -433,6 +637,7 @@
          "name": "Hood-Mounted Spare Wheel",
          "slot": "Rear",
          "slotId": 2,
+         "itemId": 2626633432,
          "count": 1
         },
         {
@@ -456,6 +661,7 @@
          "name": "Bike Horn",
          "slot": "Horn",
          "slotId": 14,
+         "itemId": 3930238507,
          "count": 1
         },
         {
@@ -479,6 +685,7 @@
          "name": "Train Horn",
          "slot": "Horn",
          "slotId": 14,
+         "itemId": 1446840145,
          "count": 1
         },
         {
@@ -502,6 +709,7 @@
          "name": "Surfboards",
          "slot": "Roof",
          "slotId": 7,
+         "itemId": 3179273176,
          "count": 1
         },
         {
@@ -514,6 +722,7 @@
          "name": "Surfboards",
          "slot": "Bed",
          "slotId": 8,
+         "itemId": 3083956934,
          "count": 1,
          "hidden": true
         }
@@ -533,6 +742,7 @@
          "name": "Wreath",
          "slot": "Side tool",
          "slotId": 3,
+         "itemId": 3120886791,
          "count": 1
         },
         {
@@ -556,6 +766,7 @@
          "name": "Plane Antenna",
          "slot": "Antenna",
          "slotId": 12,
+         "itemId": 2615847919,
          "count": 1
         },
         {
@@ -579,6 +790,7 @@
          "name": "Trailblazer Spare Wheel",
          "slot": "Rear",
          "slotId": 2,
+         "itemId": 2258050032,
          "count": 1
         },
         {
@@ -602,6 +814,7 @@
          "name": "Wolf Horn",
          "slot": "Horn",
          "slotId": 14,
+         "itemId": 3172462648,
          "count": 1
         },
         {
@@ -625,6 +838,7 @@
          "name": "Shackles",
          "slot": "Front plate",
          "slotId": 4,
+         "itemId": 3343483591,
          "count": 1
         },
         {
@@ -637,6 +851,7 @@
          "name": "Shackles",
          "slot": "Rear plate / hitch",
          "slotId": 5,
+         "itemId": 2886100297,
          "count": 1,
          "hidden": true
         }
@@ -672,6 +887,7 @@
          "name": "Capybara Antenna",
          "slot": "Antenna",
          "slotId": 12,
+         "itemId": 1712467787,
          "count": 1
         },
         {
@@ -695,6 +911,7 @@
          "name": "Canoe",
          "slot": "Roof",
          "slotId": 7,
+         "itemId": 3823205236,
          "count": 1
         },
         {
@@ -707,6 +924,7 @@
          "name": "Canoe",
          "slot": "Bed",
          "slotId": 8,
+         "itemId": 2885773951,
          "count": 1,
          "hidden": true
         },
@@ -852,6 +1070,7 @@
          "name": "Kayaks",
          "slot": "Roof",
          "slotId": 7,
+         "itemId": 1799703386,
          "count": 1
         },
         {
@@ -864,6 +1083,7 @@
          "name": "Kayaks",
          "slot": "Bed",
          "slotId": 8,
+         "itemId": 2154222459,
          "count": 1,
          "hidden": true
         },
@@ -1328,6 +1548,7 @@
          "name": "Bull Bar Type 6 - Black",
          "slot": "Front bar",
          "slotId": 1,
+         "itemId": 2468692344,
          "count": 1
         },
         {
@@ -1351,6 +1572,7 @@
          "name": "Bull Bar Type 4 - White",
          "slot": "Front bar",
          "slotId": 1,
+         "itemId": 2740750955,
          "count": 1
         },
         {
@@ -1374,6 +1596,7 @@
          "name": "Traveler’s Spare Wheel",
          "slot": "Rear",
          "slotId": 2,
+         "itemId": 2771653254,
          "count": 1
         },
         {
@@ -1397,6 +1620,7 @@
          "name": "Bear Plushie Antenna",
          "slot": "Antenna",
          "slotId": 12,
+         "itemId": 1390508814,
          "count": 1
         },
         {
@@ -1420,6 +1644,7 @@
          "name": "Beacon Bar - Amber",
          "slot": "Lights",
          "slotId": 9,
+         "itemId": 1341452526,
          "count": 1
         },
         {
@@ -1443,6 +1668,7 @@
          "name": "Mudflaps - Black",
          "slot": "Mudflaps",
          "slotId": 10,
+         "itemId": 2508501354,
          "count": 1
         },
         {
@@ -1466,6 +1692,7 @@
          "name": "Mudflaps - Yellow",
          "slot": "Mudflaps",
          "slotId": 10,
+         "itemId": 2310985251,
          "count": 1
         },
         {
@@ -1489,6 +1716,7 @@
          "name": "Lucky Charm Antenna",
          "slot": "Antenna",
          "slotId": 12,
+         "itemId": 2272615151,
          "count": 1
         },
         {
@@ -1512,6 +1740,7 @@
          "name": "Rooftop Air Horns",
          "slot": "Lights",
          "slotId": 9,
+         "itemId": 1668824796,
          "count": 1
         },
         {
@@ -1535,6 +1764,7 @@
          "name": "Mountain Rescue",
          "slot": "Roof",
          "slotId": 7,
+         "itemId": 1871196454,
          "count": 1
         },
         {
@@ -1547,6 +1777,7 @@
          "name": "Mountain Rescue",
          "slot": "Bed",
          "slotId": 8,
+         "itemId": 3126085195,
          "count": 1,
          "hidden": true
         }
@@ -1566,6 +1797,7 @@
          "name": "Old Boat Horn",
          "slot": "Horn",
          "slotId": 14,
+         "itemId": 3231319523,
          "count": 1
         },
         {
@@ -1589,6 +1821,7 @@
          "name": "Beacon Bar - Red",
          "slot": "Lights",
          "slotId": 9,
+         "itemId": 2485859301,
          "count": 1
         },
         {
@@ -1612,6 +1845,7 @@
          "name": "Rear-Mounted Grill",
          "slot": "Rear",
          "slotId": 2,
+         "itemId": 2666376772,
          "count": 1
         },
         {
@@ -1635,6 +1869,7 @@
          "name": "Axe",
          "slot": "Side tool",
          "slotId": 3,
+         "itemId": 2041092171,
          "count": 1
         },
         {
@@ -1658,6 +1893,7 @@
          "name": "Bull Bar Type 5 - Black",
          "slot": "Front bar",
          "slotId": 1,
+         "itemId": 1613960288,
          "count": 1
         },
         {
@@ -1681,6 +1917,7 @@
          "name": "Hood-Mounted Spare Wheel",
          "slot": "Hood",
          "slotId": 6,
+         "itemId": 3003061624,
          "count": 1
         },
         {
@@ -1704,6 +1941,7 @@
          "name": "Fox Plushie Antenna",
          "slot": "Antenna",
          "slotId": 12,
+         "itemId": 1282610331,
          "count": 1
         },
         {
@@ -1727,6 +1965,7 @@
          "name": "Mudflaps - Silver",
          "slot": "Mudflaps",
          "slotId": 10,
+         "itemId": 2073995297,
          "count": 1
         },
         {
@@ -1750,6 +1989,7 @@
          "name": "Beacons - Blue",
          "slot": "Lights",
          "slotId": 9,
+         "itemId": 1591184657,
          "count": 1
         },
         {
@@ -1773,6 +2013,7 @@
          "name": "Round Light Covers - White",
          "slot": "Lights",
          "slotId": 9,
+         "itemId": 2238870993,
          "count": 1
         },
         {
@@ -1796,6 +2037,7 @@
          "name": "Roof Mounted Spare Wheel",
          "slot": "Roof",
          "slotId": 7,
+         "itemId": 2135401100,
          "count": 1
         },
         {
@@ -1819,6 +2061,7 @@
          "name": "Pipe Wrench",
          "slot": "Side tool",
          "slotId": 3,
+         "itemId": 2405705410,
          "count": 1
         },
         {
@@ -1842,6 +2085,7 @@
          "name": "Expedition Tent",
          "slot": "Roof",
          "slotId": 7,
+         "itemId": 2376616555,
          "count": 1
         },
         {
@@ -1854,6 +2098,7 @@
          "name": "Expedition Tent",
          "slot": "Bed",
          "slotId": 8,
+         "itemId": 2513861343,
          "count": 1,
          "hidden": true
         },
@@ -1889,6 +2134,7 @@
          "name": "Ferry Horn",
          "slot": "Horn",
          "slotId": 14,
+         "itemId": 3894629903,
          "count": 1
         },
         {
@@ -2056,6 +2302,7 @@
          "name": "Boat",
          "slot": "Roof",
          "slotId": 7,
+         "itemId": 2814541033,
          "count": 1
         },
         {
@@ -2068,6 +2315,7 @@
          "name": "Boat",
          "slot": "Bed",
          "slotId": 8,
+         "itemId": 2143545512,
          "count": 1,
          "hidden": true
         },
@@ -2753,6 +3001,7 @@
          "name": "Elk Horn",
          "slot": "Horn",
          "slotId": 14,
+         "itemId": 2349686661,
          "count": 1
         },
         {
@@ -2776,6 +3025,7 @@
          "name": "Bull Bar Type 2 - Black",
          "slot": "Front bar",
          "slotId": 1,
+         "itemId": 2771791156,
          "count": 1
         },
         {
@@ -2799,6 +3049,7 @@
          "name": "Low Bull Bar",
          "slot": "Front plate",
          "slotId": 4,
+         "itemId": 1878157645,
          "count": 1
         },
         {
@@ -2822,6 +3073,7 @@
          "name": "Ropes",
          "slot": "Front plate",
          "slotId": 4,
+         "itemId": 2504281102,
          "count": 1
         },
         {
@@ -2834,6 +3086,7 @@
          "name": "Ropes",
          "slot": "Rear plate / hitch",
          "slotId": 5,
+         "itemId": 2375370513,
          "count": 1,
          "hidden": true
         }
@@ -2853,6 +3106,7 @@
          "name": "Ram Skull",
          "slot": "Hood",
          "slotId": 6,
+         "itemId": 3883087761,
          "count": 1
         },
         {
@@ -2876,6 +3130,7 @@
          "name": "Frying Pan",
          "slot": "Rear",
          "slotId": 2,
+         "itemId": 4010936324,
          "count": 1
         },
         {
@@ -2899,6 +3154,7 @@
          "name": "Beacon Bar - Red & Blue",
          "slot": "Lights",
          "slotId": 9,
+         "itemId": 2452964728,
          "count": 1
         },
         {
@@ -2922,6 +3178,7 @@
          "name": "Ice Picks",
          "slot": "Side tool",
          "slotId": 3,
+         "itemId": 3025295683,
          "count": 1
         },
         {
@@ -2945,6 +3202,7 @@
          "name": "Square Lights",
          "slot": "Lights",
          "slotId": 9,
+         "itemId": 2214287887,
          "count": 1
         },
         {
@@ -2968,6 +3226,7 @@
          "name": "Bear Plushie",
          "slot": "Front bar",
          "slotId": 1,
+         "itemId": 1934081439,
          "count": 1
         },
         {
@@ -2991,6 +3250,7 @@
          "name": "Side Steps - Silver",
          "slot": "Side steps",
          "slotId": 11,
+         "itemId": 2781862655,
          "count": 1
         },
         {
@@ -3014,6 +3274,7 @@
          "name": "Traction Boards",
          "slot": "Side tool",
          "slotId": 3,
+         "itemId": 2234257000,
          "count": 1
         },
         {
@@ -3037,6 +3298,7 @@
          "name": "Festive Tree",
          "slot": "Roof",
          "slotId": 7,
+         "itemId": 1638208364,
          "count": 1
         },
         {
@@ -3049,6 +3311,7 @@
          "name": "Festive Tree",
          "slot": "Bed",
          "slotId": 8,
+         "itemId": 2920863285,
          "count": 1,
          "hidden": true
         }
@@ -3068,6 +3331,7 @@
          "name": "Skid Plate - Black",
          "slot": "Front plate",
          "slotId": 4,
+         "itemId": 3128141440,
          "count": 1
         },
         {
@@ -3091,6 +3355,7 @@
          "name": "Side Festive Lights",
          "slot": "Side steps",
          "slotId": 11,
+         "itemId": 2655750352,
          "count": 1
         },
         {
@@ -3114,6 +3379,7 @@
          "name": "Snowflake Antenna",
          "slot": "Antenna",
          "slotId": 12,
+         "itemId": 3359810739,
          "count": 1
         },
         {
@@ -3137,6 +3403,7 @@
          "name": "Festive Spare Wheel",
          "slot": "Rear",
          "slotId": 2,
+         "itemId": 3160637481,
          "count": 1
         },
         {
@@ -3160,6 +3427,7 @@
          "name": "Pickaxe",
          "slot": "Side tool",
          "slotId": 3,
+         "itemId": 2383625136,
          "count": 1
         },
         {
@@ -3183,6 +3451,7 @@
          "name": "Seal Antenna",
          "slot": "Antenna",
          "slotId": 12,
+         "itemId": 2318692073,
          "count": 1
         },
         {
@@ -3206,6 +3475,7 @@
          "name": "Mudflaps - Blue",
          "slot": "Mudflaps",
          "slotId": 10,
+         "itemId": 1861438385,
          "count": 1
         },
         {
@@ -3229,6 +3499,7 @@
          "name": "Off-Road Jack",
          "slot": "Side tool",
          "slotId": 3,
+         "itemId": 1544363213,
          "count": 1
         },
         {
@@ -3252,6 +3523,7 @@
          "name": "Hot Dog",
          "slot": "Roof",
          "slotId": 7,
+         "itemId": 4202446733,
          "count": 1
         },
         {
@@ -3291,6 +3563,7 @@
          "name": "Skis & Snowboards",
          "slot": "Roof",
          "slotId": 7,
+         "itemId": 3010393760,
          "count": 1
         },
         {
@@ -3303,6 +3576,7 @@
          "name": "Skis & Snowboards",
          "slot": "Bed",
          "slotId": 8,
+         "itemId": 3192460075,
          "count": 1,
          "hidden": true
         },
@@ -3720,6 +3994,7 @@
          "name": "Bald Eagle Horn",
          "slot": "Horn",
          "slotId": 14,
+         "itemId": 3235940822,
          "count": 1
         },
         {
@@ -4168,6 +4443,7 @@
          "name": "Ice Cream",
          "slot": "Roof",
          "slotId": 7,
+         "itemId": 3444195680,
          "count": 1
         },
         {
@@ -4191,6 +4467,7 @@
          "name": "Cattle Skull",
          "slot": "Hood",
          "slotId": 6,
+         "itemId": 1345851068,
          "count": 1
         },
         {
@@ -4214,6 +4491,7 @@
          "name": "Beacons - Red & Blue",
          "slot": "Lights",
          "slotId": 9,
+         "itemId": 3094406027,
          "count": 1
         },
         {
@@ -4237,6 +4515,7 @@
          "name": "Guitar Case",
          "slot": "Rear",
          "slotId": 2,
+         "itemId": 2150790501,
          "count": 1
         },
         {
@@ -4260,6 +4539,7 @@
          "name": "Ice Cream Truck Horn",
          "slot": "Horn",
          "slotId": 14,
+         "itemId": 1988518588,
          "count": 1
         },
         {
@@ -4283,6 +4563,7 @@
          "name": "Shovel",
          "slot": "Side tool",
          "slotId": 3,
+         "itemId": 1570524396,
          "count": 1
         },
         {
@@ -4306,6 +4587,7 @@
          "name": "Marshmallow Antenna",
          "slot": "Antenna",
          "slotId": 12,
+         "itemId": 2293667268,
          "count": 1
         },
         {
@@ -4329,6 +4611,7 @@
          "name": "Refreshments",
          "slot": "Roof",
          "slotId": 7,
+         "itemId": 2524073732,
          "count": 1
         },
         {
@@ -4341,6 +4624,7 @@
          "name": "Refreshments",
          "slot": "Bed",
          "slotId": 8,
+         "itemId": 2020516196,
          "count": 1,
          "hidden": true
         }
@@ -4360,6 +4644,7 @@
          "name": "Bush Cables",
          "slot": "Bush cables",
          "slotId": 13,
+         "itemId": 3117195162,
          "count": 1
         },
         {
@@ -4383,6 +4668,7 @@
          "name": "Police Siren",
          "slot": "Horn",
          "slotId": 14,
+         "itemId": 2400347625,
          "count": 1
         },
         {
@@ -4406,6 +4692,7 @@
          "name": "Mudflaps - Red",
          "slot": "Mudflaps",
          "slotId": 10,
+         "itemId": 2191801555,
          "count": 1
         },
         {
@@ -4429,6 +4716,7 @@
          "name": "Rocket",
          "slot": "Roof",
          "slotId": 7,
+         "itemId": 2589312632,
          "count": 1
         },
         {
@@ -4452,6 +4740,7 @@
          "name": "Tow Bar",
          "slot": "Rear plate / hitch",
          "slotId": 5,
+         "itemId": 2724069072,
          "count": 1
         },
         {
@@ -4475,6 +4764,7 @@
          "name": "Machete",
          "slot": "Side tool",
          "slotId": 3,
+         "itemId": 3217833354,
          "count": 1
         },
         {
@@ -4498,6 +4788,7 @@
          "name": "Bull Bar Type 4 - Black",
          "slot": "Front bar",
          "slotId": 1,
+         "itemId": 1932940717,
          "count": 1
         },
         {
@@ -4521,6 +4812,7 @@
          "name": "Bull Bar Type 5 - White",
          "slot": "Front bar",
          "slotId": 1,
+         "itemId": 2427782803,
          "count": 1
         },
         {
@@ -4544,6 +4836,7 @@
          "name": "Bike",
          "slot": "Rear",
          "slotId": 2,
+         "itemId": 2796380315,
          "count": 1
         },
         {
@@ -4567,6 +4860,7 @@
          "name": "First Aid Kit",
          "slot": "Side tool",
          "slotId": 3,
+         "itemId": 2995334329,
          "count": 1
         },
         {
@@ -4590,6 +4884,7 @@
          "name": "Hood Vents",
          "slot": "Hood",
          "slotId": 6,
+         "itemId": 1577860020,
          "count": 1
         },
         {
@@ -4613,6 +4908,7 @@
          "name": "Star Puppy Plushie",
          "slot": "Front bar",
          "slotId": 1,
+         "itemId": 2751886749,
          "count": 1
         },
         {
@@ -4636,6 +4932,7 @@
          "name": "Toilet",
          "slot": "Rear plate / hitch",
          "slotId": 5,
+         "itemId": 3057488404,
          "count": 1
         },
         {
@@ -4659,6 +4956,7 @@
          "name": "Beacon Bar - Blue",
          "slot": "Lights",
          "slotId": 9,
+         "itemId": 2594319430,
          "count": 1
         },
         {
@@ -4682,6 +4980,7 @@
          "name": "Mudflaps - Green",
          "slot": "Mudflaps",
          "slotId": 10,
+         "itemId": 2627262099,
          "count": 1
         },
         {
@@ -4705,6 +5004,7 @@
          "name": "Bolt Cutters",
          "slot": "Side tool",
          "slotId": 3,
+         "itemId": 3021895969,
          "count": 1
         },
         {
@@ -4728,6 +5028,7 @@
          "name": "Party Pack",
          "slot": "Roof",
          "slotId": 7,
+         "itemId": 2659571908,
          "count": 1
         },
         {
@@ -4740,6 +5041,7 @@
          "name": "Party Pack",
          "slot": "Bed",
          "slotId": 8,
+         "itemId": 2806263253,
          "count": 1,
          "hidden": true
         },
@@ -4775,6 +5077,7 @@
          "name": "Puppy Plushie Antenna",
          "slot": "Antenna",
          "slotId": 12,
+         "itemId": 2557563859,
          "count": 1
         },
         {
@@ -4814,6 +5117,7 @@
          "name": "Round Lights",
          "slot": "Lights",
          "slotId": 9,
+         "itemId": 3912776600,
          "count": 1
         },
         {
@@ -4853,6 +5157,7 @@
          "name": "Whip Lights - Green",
          "slot": "Rear",
          "slotId": 2,
+         "itemId": 1756279490,
          "count": 1
         },
         {
@@ -4892,6 +5197,7 @@
          "name": "Whip Lights - Red",
          "slot": "Rear",
          "slotId": 2,
+         "itemId": 2616701851,
          "count": 1
         },
         {
@@ -4931,6 +5237,7 @@
          "name": "Sledgehammer",
          "slot": "Side tool",
          "slotId": 3,
+         "itemId": 2452984801,
          "count": 1
         },
         {
@@ -4970,6 +5277,7 @@
          "name": "La Cucaracha Horn",
          "slot": "Horn",
          "slotId": 14,
+         "itemId": 2646395413,
          "count": 1
         },
         {
@@ -5449,6 +5757,7 @@
          "name": "Wildcat Horn",
          "slot": "Horn",
          "slotId": 14,
+         "itemId": 2826595923,
          "count": 1
         },
         {
@@ -5894,6 +6203,7 @@
          "name": "Camp Lantern",
          "slot": "Rear",
          "slotId": 2,
+         "itemId": 3098014576,
          "count": 1
         },
         {
@@ -5917,6 +6227,7 @@
          "name": "Flip Flop Flaps",
          "slot": "Mudflaps",
          "slotId": 10,
+         "itemId": 3270168488,
          "count": 1
         },
         {
@@ -5940,6 +6251,7 @@
          "name": "Smiley Round Light Covers",
          "slot": "Lights",
          "slotId": 9,
+         "itemId": 3825002035,
          "count": 1
         },
         {
@@ -5963,6 +6275,7 @@
          "name": "Fishing Boat",
          "slot": "Roof",
          "slotId": 7,
+         "itemId": 3561647872,
          "count": 1
         },
         {
@@ -5975,6 +6288,7 @@
          "name": "Fishing Boat",
          "slot": "Bed",
          "slotId": 8,
+         "itemId": 2235095428,
          "count": 1,
          "hidden": true
         }
@@ -5994,6 +6308,7 @@
          "name": "Round Hood Vents",
          "slot": "Hood",
          "slotId": 6,
+         "itemId": 2417968644,
          "count": 1
         },
         {
@@ -6017,6 +6332,7 @@
          "name": "Old Car Horn",
          "slot": "Horn",
          "slotId": 14,
+         "itemId": 2833792802,
          "count": 1
         },
         {
@@ -6040,6 +6356,7 @@
          "name": "Bull Bar Type 6 - White",
          "slot": "Front bar",
          "slotId": 1,
+         "itemId": 2263838515,
          "count": 1
         },
         {
@@ -6063,6 +6380,7 @@
          "name": "UFO Antenna",
          "slot": "Antenna",
          "slotId": 12,
+         "itemId": 1791770205,
          "count": 1
         },
         {
@@ -6086,6 +6404,7 @@
          "name": "Ahooga Horn",
          "slot": "Horn",
          "slotId": 14,
+         "itemId": 3697646922,
          "count": 1
         },
         {
@@ -6109,6 +6428,7 @@
          "name": "Rear Wing",
          "slot": "Rear",
          "slotId": 2,
+         "itemId": 2249697169,
          "count": 1
         },
         {
@@ -6132,6 +6452,7 @@
          "name": "Taxi Sign",
          "slot": "Lights",
          "slotId": 9,
+         "itemId": 3812523733,
          "count": 1
         },
         {
@@ -6155,6 +6476,7 @@
          "name": "Crown",
          "slot": "Roof",
          "slotId": 7,
+         "itemId": 3461162295,
          "count": 1
         },
         {
@@ -6178,6 +6500,7 @@
          "name": "Expedition Gear",
          "slot": "Roof",
          "slotId": 7,
+         "itemId": 3277887484,
          "count": 1
         },
         {
@@ -6190,6 +6513,7 @@
          "name": "Expedition Gear",
          "slot": "Bed",
          "slotId": 8,
+         "itemId": 3774652086,
          "count": 1,
          "hidden": true
         }
@@ -6209,6 +6533,7 @@
          "name": "Front Tube Bumper",
          "slot": "Front plate",
          "slotId": 4,
+         "itemId": 3024677586,
          "count": 1
         },
         {
@@ -6232,6 +6557,7 @@
          "name": "Round Light Covers - Black",
          "slot": "Lights",
          "slotId": 9,
+         "itemId": 3191874815,
          "count": 1
         },
         {
@@ -6255,6 +6581,7 @@
          "name": "Hood Wreath",
          "slot": "Hood",
          "slotId": 6,
+         "itemId": 2393730593,
          "count": 1
         },
         {
@@ -6278,6 +6605,7 @@
          "name": "Rock Sliders",
          "slot": "Side steps",
          "slotId": 11,
+         "itemId": 1987289783,
          "count": 1
         },
         {
@@ -6301,6 +6629,7 @@
          "name": "Bull Bar Type 3 - Black",
          "slot": "Front bar",
          "slotId": 1,
+         "itemId": 1496181415,
          "count": 1
         },
         {
@@ -6324,6 +6653,7 @@
          "name": "Blank Plate",
          "slot": "Rear plate / hitch",
          "slotId": 5,
+         "itemId": 2404384675,
          "count": 1
         },
         {
@@ -6336,6 +6666,7 @@
          "name": "Blank Plate",
          "slot": "Front plate",
          "slotId": 4,
+         "itemId": 3660352652,
          "count": 1,
          "hidden": true
         }
@@ -6355,6 +6686,7 @@
          "name": "Beacons - Red",
          "slot": "Lights",
          "slotId": 9,
+         "itemId": 2016844261,
          "count": 1
         },
         {
@@ -6378,6 +6710,7 @@
          "name": "Sushi Antenna",
          "slot": "Antenna",
          "slotId": 12,
+         "itemId": 3238315710,
          "count": 1
         },
         {
@@ -6401,6 +6734,7 @@
          "name": "Bushcraft Spare Wheel",
          "slot": "Rear",
          "slotId": 2,
+         "itemId": 2919489103,
          "count": 1
         },
         {
@@ -6424,6 +6758,7 @@
          "name": "Rubber Chicken Horn",
          "slot": "Horn",
          "slotId": 14,
+         "itemId": 3250223662,
          "count": 1
         },
         {
@@ -6463,6 +6798,7 @@
          "name": "Rear Tube Bumper",
          "slot": "Rear plate / hitch",
          "slotId": 5,
+         "itemId": 2268347193,
          "count": 1
         },
         {
@@ -6942,6 +7278,7 @@
          "name": "Whip Lights - Pink",
          "slot": "Rear",
          "slotId": 2,
+         "itemId": 1157697193,
          "count": 1
         },
         {

@@ -5,6 +5,8 @@ export interface MapsData {
   moneyItemId?: number;
   /** the portable winch: the toolset a newly added vehicle starts with */
   winchItemId?: number;
+  /** every vehicle part (accessory); other per-vehicle entries in saves are upgrades */
+  cosmeticItemIds?: number[];
   regions: Region[];
 }
 
@@ -97,7 +99,9 @@ export interface Plan {
   items: { itemId: number; kind: string; progress: Progress }[];
   lastArea?: number;
   counts?: { itemId: number; count: number }[];
-  vehicles?: { itemId: number; owned: boolean; toolsetIds?: number[] }[];
+  vehicles?: { itemId: number; owned: boolean; toolsetIds?: number[]; partIds?: number[] }[];
+  /** parts to add for every vehicle */
+  addParts?: number[];
 }
 
 export const CATEGORY_LABELS: Record<Category, string> = {

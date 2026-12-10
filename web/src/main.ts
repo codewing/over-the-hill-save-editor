@@ -513,15 +513,35 @@ function buildOutput() {
     changes++;
   }
   if (S.summary) {
+    const owned = S.summary.owned;
+    // a vehicle the tool adds gets the parts the save owns, like every vehicle in it has them
+    const ownedParts = (S.data.cosmeticItemIds ?? []).filter((id) => owned[id] !== undefined);
     const vehicles: NonNullable<Plan['vehicles']> = [];
     for (const v of vehicleSources()) {
       const st = vehicleStatus(v);
-      if (st === 'add') vehicles.push({ itemId: v.itemId!, owned: true, toolsetIds: S.data.winchItemId ? [S.data.winchItemId] : [] });
+      if (st === 'add')
+        vehicles.push({
+          itemId: v.itemId!,
+          owned: true,
+          toolsetIds: S.data.winchItemId ? [S.data.winchItemId] : [],
+          partIds: ownedParts,
+        });
       else if (st === 'remove') vehicles.push({ itemId: v.itemId!, owned: false });
     }
     if (vehicles.length) {
       plan.vehicles = vehicles;
       changes += vehicles.length;
+    }
+    // completed points give their parts (the game does this when you do them)
+    const parts = new Set<number>();
+    for (const a of S.areas)
+      for (const p of a.pois) {
+        if (prog(p.itemId) !== 2) continue;
+        for (const rw of p.rewards) if (rw.kind === 'accessory' && rw.itemId !== undefined && owned[rw.itemId] === undefined) parts.add(rw.itemId);
+      }
+    if (parts.size) {
+      plan.addParts = [...parts];
+      changes += parts.size;
     }
   }
   // keep the game from starting in a map that is locked or was just wiped
@@ -532,7 +552,7 @@ function buildOutput() {
     if (first) plan.lastArea = first.itemId;
   }
 
-  if (plan.items.length || plan.areas.length || plan.counts || plan.vehicles || plan.lastArea !== undefined) {
+  if (plan.items.length || plan.areas.length || plan.counts || plan.vehicles || plan.addParts || plan.lastArea !== undefined) {
     const text = applyPlan(loaded.saveText, JSON.stringify(plan));
     files.set(`${loaded.profile}.json`, text);
     files.set(`${loaded.profile}.json.bak`, text);

@@ -30,13 +30,16 @@ get it back. Turns out it works quite nicely.
 What it changes:
 
 - `<Profile>.json` (and `.bak`): `PointOfInterestData` / `ObjectiveData` entries for the points you
-  edit, the map's completion rate, and your Pebbles if you change them.
-  Maps follow their portals: the first map of a region is always unlocked, every other map is
-  unlocked exactly when the previous map's exit portal is completed, and its `AreaItem` unlock
-  entry is added or removed to match (its points and fog stay). Completing a trail adds the vehicle it rewards, if you don't own it yet. Vehicles you own without
-  their trail done are only removed if you ask for it (with their per-vehicle parts and paint
-  entries; never the vehicle you're driving). Everything else (other vehicles, liveries, unknown
-  entries) is kept byte-for-byte.
+  edit, the map's completion rate, and your Pebbles if you change them. Rewards follow the points:
+  - Maps follow their portals: the first map of a region is always unlocked, every other map is
+    unlocked exactly when the previous map's exit portal is completed, and its `AreaItem` unlock
+    entry is added or removed to match (its points and fog stay).
+  - Completing any point adds the parts it gives, for all your vehicles.
+  - Completing a trail adds the vehicle it rewards, if you don't own it yet, with every part you own.
+    Vehicles you own without their trail done are only removed if you ask for it (with their
+    per-vehicle parts and paint entries; never the vehicle you're driving).
+
+  Everything else (other vehicles, parts you own, upgrades, unknown entries) is kept byte-for-byte.
 - `FogOfWar/<Profile>_<Map>.fow`: circles revealed around every discovered/completed point,
   on top of what you already explored (or from scratch, if you tick that option).
 - **Lock map & wipe its progress** removes that map's points and its fog file, and marks the portal
@@ -46,8 +49,7 @@ Notes:
 
 - The mechanic uses one game asset on every map, but the game saves its state per map, under
   an id derived from the asset's id and the map's (FNV-1a over both, see `per_area_id` in the extractor).
-- Other rewards (money, parts) for points are granted by the game when you do them, not by this tool;
-  only trail vehicles are.
+- Money from points is granted by the game when you do them, not by this tool.
 
 ## Project layout
 
