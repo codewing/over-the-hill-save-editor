@@ -290,9 +290,9 @@ export class MapView {
     ctx.lineWidth = (1.1 * dpr) / k;
     ctx.stroke(v.major);
     ctx.strokeStyle = '#262626';
-    ctx.lineWidth = (2 * dpr) / k;
+    ctx.lineWidth = (3 * dpr) / k;
     ctx.lineCap = 'butt';
-    ctx.setLineDash([(5 * dpr) / k, (3.5 * dpr) / k]);
+    ctx.setLineDash([(7 * dpr) / k, (4.5 * dpr) / k]);
     ctx.stroke(v.tracks);
     ctx.restore();
   }

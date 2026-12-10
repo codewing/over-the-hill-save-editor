@@ -50,6 +50,8 @@ export interface Poi {
   /** [fully revealed radius, outer fade radius] in metres */
   reveal?: [number, number];
   rewards: Reward[];
+  /** trails and recoveries: world x/z of the start, every checkpoint and the end, in order */
+  route?: [number, number][];
   x: number;
   z: number;
   category: Category;

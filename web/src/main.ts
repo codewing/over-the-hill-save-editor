@@ -78,6 +78,9 @@ function areaStats(a: Area) {
 
 // ---------- fog ----------
 
+/** reveal radii (m) around a car driving a route: clear inside, fading out to the outer radius */
+const ROUTE_REVEAL: [number, number] = [110, 200];
+
 function fogFor(a: Area): Float32Array {
   const res = S.data.fogResolution;
   const fresh = S.resetFog.has(a.asset) || S.wiped.has(a.asset);
@@ -95,6 +98,17 @@ function fogFor(a: Area): Float32Array {
       ((reveal[1] - reveal[0]) / cellM) * S.radius,
     );
   for (const p of a.pois) if (prog(p.itemId) >= 1) add(p.x, p.z, p.reveal);
+  // a completed trail or recovery means the car drove past every checkpoint:
+  // reveal along the whole route, sampled every ~25 m with the car's view radius
+  for (const p of a.pois) {
+    if (!p.route || prog(p.itemId) < 2) continue;
+    for (let i = 1; i < p.route.length; i++) {
+      const [x0, z0] = p.route[i - 1];
+      const [x1, z1] = p.route[i];
+      const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 25));
+      for (let j = 0; j <= n; j++) add(x0 + ((x1 - x0) * j) / n, z0 + ((z1 - z0) * j) / n, ROUTE_REVEAL);
+    }
+  }
   // the mechanic shares one save entry across all maps: only reveal it on maps that are in use
   const inUse = isUnlocked(a) || a.pois.some((p) => prog(p.itemId) >= 1);
   if (a.mechanic && prog(a.mechanic.itemId) >= 1 && inUse) add(a.mechanic.x, a.mechanic.z);

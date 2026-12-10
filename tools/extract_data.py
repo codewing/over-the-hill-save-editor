@@ -420,6 +420,13 @@ def main(game, out):
                     continue
                 pos = world(go2tr[gp])[0]
                 is_merchant = 'merchantCamera' in top
+                # trails and recoveries keep their checkpoints as child objects, in route order
+                route = None
+                if 'restartSpawnPoints' in top or 'endPoint' in top:
+                    route = [[round(pos[0], 1), round(pos[2], 1)]]
+                    for c in tr[go2tr[gp]]['m_Children']:
+                        cp = world(c['m_PathID'])[0]
+                        route.append([round(cp[0], 1), round(cp[2], 1)])
                 for k in fields:
                     f, io = deref(files, s, m.get(k))
                     if not io:
@@ -439,6 +446,8 @@ def main(game, out):
                         if 'RevealInnerRadius' in info:
                             rec['reveal'] = [info['RevealInnerRadius'], info['RevealOuterRadius']]
                         rec['rewards'] = rewards_of(files, f, info, strings)
+                        if k == 'info' and route and len(route) > 1:
+                            rec['route'] = route
                         pois[name] = rec
             if not area:
                 print('  no area info, skipped'); continue
