@@ -522,6 +522,26 @@ button.danger {
   grid-row: 1;
 }
 
-.vehicle-btn .owned.yes {
+.vehicle-btn .owned.owned,
+.vehicle-btn .owned.add {
   color: var(--accent);
+}
+
+.vehicle-btn .owned.add,
+.vehicle-btn .owned.remove {
+  font-weight: 600;
+}
+
+.vehicle-btn .owned.extra {
+  color: #b7791f;
+}
+
+.vehicle-btn .owned.remove {
+  color: #c0392b;
+}
+
+#vehicle-actions button {
+  width: 100%;
+  margin-top: 6px;
+  white-space: normal;
 }

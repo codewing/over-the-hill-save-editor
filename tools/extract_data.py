@@ -171,16 +171,17 @@ def rewards_of(files, f, info, strings):
     return out
 
 
-def money_item_id(so):
-    """Item id of the currency (Pebbles), whose count sits in the save's Inventory.Items."""
+def item_ids_by_name(so, names):
+    """Item ids of shop items by asset name, e.g. Money (Pebbles) or Portable_winch."""
+    out = {}
     for o in so.objects:
         t = so.types[o[3]]
         if t.classID != 114 or not any(x[2] == 'Price' for x in t.nodes if x[0] == 1):
             continue
         v = so.read(o)
-        if v.get('m_Name') == 'Money':
-            return v['ItemId']
-    return None
+        if v.get('m_Name') in names:
+            out[v['m_Name']] = v['ItemId']
+    return out
 
 
 # ---------------------------------------------------------------- map image
@@ -273,8 +274,10 @@ def main(game, out):
     files.add_bundle(so_bundle)
     so_name = next(n[2] for n in so_bundle.nodes if '.' not in n[2])
 
-    result = {'version': 3, 'fogResolution': 512, 'slots': SLOTS, 'moneyItemId': money_item_id(files.get(so_name)),
-              'regions': []}
+    ids = item_ids_by_name(files.get(so_name), ('Money', 'Portable_winch'))
+    result = {'version': 3, 'fogResolution': 512, 'slots': SLOTS, 'moneyItemId': ids.get('Money'),
+              # unused vehicles in saves carry just the portable winch as their toolset
+              'winchItemId': ids.get('Portable_winch'), 'regions': []}
     for rid, rname in REGIONS.items():
         bpath = glob.glob(os.path.join(aa, 'r%s_%s_scenes_all_*.bundle' % (rid[1:], rname.lower())))[0]
         bundle = Bundle(bpath)

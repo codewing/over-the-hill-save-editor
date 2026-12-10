@@ -12,6 +12,8 @@ const AREA_TYPE: &str = "AreaItem, Assembly-CSharp";
 const POI_TYPE: &str = "PointOfInterestData, Assembly-CSharp";
 const OBJECTIVE_TYPE: &str = "ObjectiveData, Assembly-CSharp";
 const INVENTORY_TYPE: &str = "InventoryItem, Assembly-CSharp";
+const VEHICLE_TYPE: &str = "VehicleItem, Assembly-CSharp";
+const VEHICLE_SPECIFIC_TYPE: &str = "VehicleSpecificItem, Assembly-CSharp";
 
 /// Progress of one point of interest or objective.
 /// 0 = not in the save (undiscovered), 1 = discovered, 2 = completed.
@@ -40,6 +42,15 @@ pub struct SaveSummary {
     pub items: HashMap<String, ItemState>,
     /// Owned things in `Inventory.Items` (vehicles, parts, money), by item id: their count.
     pub owned: HashMap<String, u64>,
+    /// Owned vehicles by item id.
+    pub vehicles: HashMap<String, VehicleState>,
+}
+
+#[derive(Debug, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct VehicleState {
+    pub meters_travelled: u64,
+    pub in_use: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -73,6 +84,19 @@ pub struct Plan {
     /// New counts for `Inventory.Items` entries (e.g. money).
     #[serde(default)]
     pub counts: Vec<CountChange>,
+    /// Vehicles to add to or remove from `Inventory.Items`.
+    #[serde(default)]
+    pub vehicles: Vec<VehicleChange>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VehicleChange {
+    pub item_id: u64,
+    pub owned: bool,
+    /// Tools a newly added vehicle starts with.
+    #[serde(default)]
+    pub toolset_ids: Vec<u64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -140,12 +164,23 @@ pub fn summarize(text: &str) -> Result<SaveSummary, String> {
         }
     }
     let mut owned = HashMap::new();
+    let mut vehicles = HashMap::new();
     for entry in save.pointer("/Profile/Inventory/Items").and_then(Value::as_array).into_iter().flatten() {
         let Some(id) = item_id(entry) else { continue };
         let count = entry.pointer("/Data/Count").and_then(Value::as_u64).unwrap_or(1);
         owned.insert(id.to_string(), count);
+        if entry_type(entry) == VEHICLE_TYPE {
+            let data = &entry["Data"];
+            vehicles.insert(
+                id.to_string(),
+                VehicleState {
+                    meters_travelled: data["MetersTravelled"].as_u64().unwrap_or(0),
+                    in_use: data["InUse"].as_bool().unwrap_or(false),
+                },
+            );
+        }
     }
-    Ok(SaveSummary { profile_name, last_area, areas, items, owned })
+    Ok(SaveSummary { profile_name, last_area, areas, items, owned, vehicles })
 }
 
 pub fn apply(text: &str, plan: &Plan) -> Result<String, String> {
@@ -231,6 +266,33 @@ pub fn apply(text: &str, plan: &Plan) -> Result<String, String> {
         }
     }
 
+    if !plan.vehicles.is_empty() {
+        let inv = inventory_items(&mut save)?;
+        for change in &plan.vehicles {
+            let pos = inv.iter().position(|e| entry_type(e) == VEHICLE_TYPE && item_id(e) == Some(change.item_id));
+            match (change.owned, pos) {
+                (true, None) => inv.push(json!({
+                    "Type": VEHICLE_TYPE,
+                    "Data": { "ItemId": change.item_id, "Count": 1, "ToolsetIDs": change.toolset_ids },
+                })),
+                (false, Some(i)) => {
+                    // never take away the vehicle the player is driving
+                    if inv[i].pointer("/Data/InUse").and_then(Value::as_bool) == Some(true) {
+                        continue;
+                    }
+                    inv.remove(i);
+                    // and drop its per-vehicle state from every part/livery entry
+                    for e in inv.iter_mut().filter(|e| entry_type(e) == VEHICLE_SPECIFIC_TYPE) {
+                        if let Some(states) = e.pointer_mut("/Data/VehicleStates").and_then(Value::as_array_mut) {
+                            states.retain(|st| st["VehicleItemId"].as_u64() != Some(change.item_id));
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
     serde_json::to_string(&save).map_err(|e| e.to_string())
 }
 
@@ -251,6 +313,8 @@ mod tests {
     const SAVE: &str = r#"{"Header":{"Version":18,"LastArea":3,"LastAreaCompletionRate":0.5},
       "Profile":{"Name":"Player1","LastArea":3,"Inventory":{"Items":[
         {"Type":"VehicleItem, Assembly-CSharp","Data":{"ItemId":50,"Count":1,"MetersTravelled":7}},
+        {"Type":"VehicleItem, Assembly-CSharp","Data":{"ItemId":51,"Count":1,"InUse":true}},
+        {"Type":"VehicleSpecificItem, Assembly-CSharp","Data":{"ItemId":70,"VehicleStates":[{"VehicleItemId":50,"Count":1},{"VehicleItemId":51,"Count":1}]}},
         {"Type":"InventoryItem, Assembly-CSharp","Data":{"ItemId":60,"IsNew":true,"Count":500}}
       ],"VirtualItems":[
         {"Type":"AreaItem, Assembly-CSharp","Data":{"ItemId":1,"IsUnlocked":true,"CompletionRate":0.25,"Hours":14}},
@@ -273,6 +337,28 @@ mod tests {
         assert!(!s.items.contains_key("99"));
         assert_eq!(s.owned["50"], 1);
         assert_eq!(s.owned["60"], 500);
+        assert_eq!(s.vehicles["50"], VehicleState { meters_travelled: 7, in_use: false });
+        assert!(s.vehicles["51"].in_use);
+        assert!(!s.vehicles.contains_key("60"));
+    }
+
+    #[test]
+    fn apply_adds_and_removes_vehicles() {
+        let plan = Plan {
+            vehicles: vec![
+                VehicleChange { item_id: 50, owned: false, toolset_ids: vec![] },
+                VehicleChange { item_id: 51, owned: false, toolset_ids: vec![] },
+                VehicleChange { item_id: 52, owned: true, toolset_ids: vec![9] },
+            ],
+            ..Plan::default()
+        };
+        let out = apply(SAVE, &plan).unwrap();
+        let s = summarize(&out).unwrap();
+        assert!(!s.owned.contains_key("50"));
+        assert!(s.owned.contains_key("51"), "the vehicle in use is kept");
+        assert_eq!(s.owned["52"], 1);
+        assert!(out.contains(r#"{"ItemId":52,"Count":1,"ToolsetIDs":[9]}"#));
+        assert!(out.contains(r#""VehicleStates":[{"VehicleItemId":51,"Count":1}]"#));
     }
 
     #[test]
@@ -304,7 +390,7 @@ mod tests {
                 ItemChange { item_id: 30, kind: "poi".into(), progress: 0 },
             ],
             last_area: Some(1),
-            counts: vec![],
+            ..Plan::default()
         };
         let out = apply(SAVE, &plan).unwrap();
         let v: Value = serde_json::from_str(&out).unwrap();

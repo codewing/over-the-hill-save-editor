@@ -3,6 +3,8 @@ export interface MapsData {
   fogResolution: number;
   /** item id of the currency (Pebbles) in the save's Inventory.Items */
   moneyItemId?: number;
+  /** the portable winch: the toolset a newly added vehicle starts with */
+  winchItemId?: number;
   regions: Region[];
 }
 
@@ -85,6 +87,7 @@ export interface SaveSummary {
   items: Record<string, { progress: Progress; kind: string }>;
   /** Inventory.Items (vehicles, parts, money) by item id: their count */
   owned: Record<string, number>;
+  vehicles: Record<string, { metersTravelled: number; inUse: boolean }>;
 }
 
 export interface Plan {
@@ -92,6 +95,7 @@ export interface Plan {
   items: { itemId: number; kind: string; progress: Progress }[];
   lastArea?: number;
   counts?: { itemId: number; count: number }[];
+  vehicles?: { itemId: number; owned: boolean; toolsetIds?: number[] }[];
 }
 
 export const CATEGORY_LABELS: Record<Category, string> = {

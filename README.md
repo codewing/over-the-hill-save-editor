@@ -31,7 +31,10 @@ What it changes:
 
 - `<Profile>.json` (and `.bak`): `PointOfInterestData` / `ObjectiveData` entries for the points you
   edit, `AreaItem` unlock entries, the map's completion rate, and your Pebbles if you change them.
-  Everything else (vehicles, liveries, unknown entries) is kept byte-for-byte.
+  Completing a trail adds the vehicle it rewards, if you don't own it yet. Vehicles you own without
+  their trail done are only removed if you ask for it (with their per-vehicle parts and paint
+  entries; never the vehicle you're driving). Everything else (other vehicles, liveries, unknown
+  entries) is kept byte-for-byte.
 - `FogOfWar/<Profile>_<Map>.fow`: circles revealed around every discovered/completed point,
   on top of what you already explored (or from scratch, if you tick that option).
 - **Lock map & wipe its progress** removes that map's points, its unlock entry and its fog file.
@@ -41,7 +44,8 @@ Notes:
 
 - The mechanic uses one game asset on every map, but the game saves its state per map, under
   an id derived from the asset's id and the map's (FNV-1a over both, see `per_area_id` in the extractor).
-- Rewards (money, items) for points are granted by the game when you do them, not by this tool.
+- Other rewards (money, parts) for points are granted by the game when you do them, not by this tool;
+  only trail vehicles are.
 
 ## Project layout
 

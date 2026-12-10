@@ -33,6 +33,8 @@ interface State {
   /** Pebbles: as in the save, and as edited (null when the save has none / no save) */
   origMoney: number | null;
   money: number | null;
+  /** vehicles to take away on export (owned without their trail done; opt-in) */
+  removeVehicles: Set<number>;
 }
 
 let S: State;
@@ -276,14 +278,41 @@ function vehicleSources(): VehicleSource[] {
   return out;
 }
 
-const owns = (itemId?: number) => itemId !== undefined && (S.summary?.owned[itemId] ?? 0) > 0;
+/**
+ * What happens to a trail's vehicle on export. A completed trail gives its vehicle (added if
+ * missing); a vehicle the save owns without its trail done stays, unless its removal was asked for.
+ */
+type VehicleStatus = 'owned' | 'add' | 'extra' | 'remove' | 'missing';
+
+function vehicleStatus(v: VehicleSource): VehicleStatus {
+  const had = v.itemId !== undefined && S.summary?.vehicles[v.itemId] !== undefined;
+  if (prog(v.poi.itemId) === 2) return had ? 'owned' : 'add';
+  if (!had) return 'missing';
+  return S.removeVehicles.has(v.itemId!) ? 'remove' : 'extra';
+}
+
+const VEHICLE_LABELS: Record<VehicleStatus, string> = {
+  owned: 'owned',
+  add: 'added on export',
+  extra: 'owned, trail not done',
+  remove: 'removed on export',
+  missing: 'not owned',
+};
+
+/** Vehicles owned without their trail done that can be taken away (not the one in use). */
+function removableExtras() {
+  return vehicleSources().filter((v) => {
+    const st = vehicleStatus(v);
+    return (st === 'extra' || st === 'remove') && !S.summary!.vehicles[v.itemId!].inUse;
+  });
+}
 
 function renderVehicles() {
   const list = $('vehicle-list');
   list.innerHTML = '';
   const all = vehicleSources();
   const done = all.filter((v) => prog(v.poi.itemId) === 2).length;
-  const owned = all.filter((v) => owns(v.itemId)).length;
+  const owned = all.filter((v) => ['owned', 'add', 'extra'].includes(vehicleStatus(v))).length;
   $('vehicles-count').textContent = S.loaded ? `${done}/${all.length} trails done · ${owned} owned` : `${all.length}`;
   let lastArea: Area | null = null;
   for (const v of all) {
@@ -304,9 +333,10 @@ function renderVehicles() {
     trail.textContent = v.poi.title || v.poi.name;
     b.append(dot, name, trail);
     if (S.loaded) {
+      const st = vehicleStatus(v);
       const own = document.createElement('small');
-      own.className = 'owned' + (owns(v.itemId) ? ' yes' : '');
-      own.textContent = owns(v.itemId) ? 'owned' : 'not owned';
+      own.className = `owned ${st}`;
+      own.textContent = VEHICLE_LABELS[st];
       b.append(own);
     }
     b.title = `${v.name}: reward for ${v.poi.title} (${v.area.name}). Click to show it on the map.`;
@@ -315,6 +345,38 @@ function renderVehicles() {
       view.focus(v.poi.itemId);
     };
     list.append(b);
+  }
+
+  const actions = $('vehicle-actions');
+  actions.innerHTML = '';
+  if (!S.loaded) return;
+  const extras = removableExtras();
+  const pending = extras.filter((v) => vehicleStatus(v) === 'remove');
+  if (pending.length) {
+    const keep = document.createElement('button');
+    keep.textContent = `Keep the ${pending.length} vehicle${pending.length === 1 ? '' : 's'} after all`;
+    keep.onclick = () => {
+      S.removeVehicles.clear();
+      refresh();
+    };
+    actions.append(keep);
+  } else if (extras.length) {
+    const rm = document.createElement('button');
+    rm.className = 'danger';
+    rm.textContent = `Remove ${extras.length} vehicle${extras.length === 1 ? '' : 's'} whose trail isn't done…`;
+    rm.onclick = () => {
+      const lines = extras.map((v) => {
+        const km = S.summary!.vehicles[v.itemId!].metersTravelled / 1000;
+        return `• ${v.name}${km > 0 ? ` (driven ${km.toLocaleString(undefined, { maximumFractionDigits: 1 })} km)` : ''}`;
+      });
+      const msg =
+        `Remove these vehicles from your save on export? Their mileage, tools and paint go with them.\n\n${lines.join('\n')}\n\n` +
+        'Completing a trail later gives its vehicle back (fresh).';
+      if (!confirm(msg)) return;
+      for (const v of extras) S.removeVehicles.add(v.itemId!);
+      refresh();
+    };
+    actions.append(rm);
   }
 }
 
@@ -421,6 +483,18 @@ function buildOutput() {
     plan.counts = [{ itemId: S.data.moneyItemId, count: S.money }];
     changes++;
   }
+  if (S.summary) {
+    const vehicles: NonNullable<Plan['vehicles']> = [];
+    for (const v of vehicleSources()) {
+      const st = vehicleStatus(v);
+      if (st === 'add') vehicles.push({ itemId: v.itemId!, owned: true, toolsetIds: S.data.winchItemId ? [S.data.winchItemId] : [] });
+      else if (st === 'remove') vehicles.push({ itemId: v.itemId!, owned: false });
+    }
+    if (vehicles.length) {
+      plan.vehicles = vehicles;
+      changes += vehicles.length;
+    }
+  }
   // keep the game from starting in a map that was just locked
   const last = S.summary?.lastArea ?? null;
   const lastArea = S.areas.find((a) => a.itemId === last);
@@ -429,7 +503,7 @@ function buildOutput() {
     if (first) plan.lastArea = first.itemId;
   }
 
-  if (plan.items.length || plan.areas.length || plan.counts || plan.lastArea !== undefined) {
+  if (plan.items.length || plan.areas.length || plan.counts || plan.vehicles || plan.lastArea !== undefined) {
     const text = applyPlan(loaded.saveText, JSON.stringify(plan));
     files.set(`${loaded.profile}.json`, text);
     files.set(`${loaded.profile}.json.bak`, text);
@@ -498,6 +572,7 @@ function adoptSave(loaded: LoadedSave) {
   S.wiped = new Set();
   const money = S.data.moneyItemId !== undefined ? summary.owned[S.data.moneyItemId] : undefined;
   S.origMoney = S.money = money ?? null;
+  S.removeVehicles = new Set();
   for (const [asset, bytes] of loaded.fogs) {
     try {
       S.origFog.set(asset, decodeFog(bytes));
@@ -547,6 +622,7 @@ async function main() {
     hideCollected: false,
     origMoney: null,
     money: null,
+    removeVehicles: new Set(),
   };
   view = new MapView($('map') as HTMLCanvasElement, $('tooltip'));
   view.onClick = (m) => {
