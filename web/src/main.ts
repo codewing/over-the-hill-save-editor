@@ -1,9 +1,9 @@
 import './style.css';
 import init, { applyPlan, blankFog, decodeFog, encodeFog, fogToRgba, stampFog, summarizeSave, Zip } from './pkg/otu_core.js';
-import { MapView, type Marker } from './mapview';
+import { buildVectorPaths, MapView, type Marker } from './mapview';
 import { GROUPS } from './rewards';
 import { canWriteFolders, download, fromFileList, pickFolder, writeToFolder, type LoadedSave } from './saveio';
-import { CATEGORY_LABELS, type Area, type Category, type MapsData, type Plan, type Progress, type SaveSummary } from './types';
+import { CATEGORY_LABELS, type Area, type Category, type MapsData, type Plan, type Progress, type SaveSummary, type VectorData } from './types';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -33,6 +33,20 @@ interface State {
 let S: State;
 let view: MapView;
 const images = new Map<string, HTMLImageElement>();
+const vectorCache = new Map<string, Promise<ReturnType<typeof buildVectorPaths> | null>>();
+
+function loadVectors(a: Area) {
+  if (!a.vectors) return Promise.resolve(null);
+  let p = vectorCache.get(a.vectors);
+  if (!p) {
+    p = fetch(`data/${a.vectors}`)
+      .then((r) => (r.ok ? (r.json() as Promise<VectorData>) : null))
+      .then((v) => (v ? buildVectorPaths(v) : null))
+      .catch(() => null);
+    vectorCache.set(a.vectors, p);
+  }
+  return p;
+}
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   const cached = images.get(src);
@@ -258,7 +272,9 @@ function refresh() {
 
 async function selectArea(a: Area) {
   S.current = a;
-  const img = await loadImage(a.image);
+  const [img, vec] = await Promise.all([loadImage(a.image), loadVectors(a)]);
+  if (S.current !== a) return; // another map was picked meanwhile
+  view.setVectors(vec);
   view.setArea(a, img);
   refresh();
 }

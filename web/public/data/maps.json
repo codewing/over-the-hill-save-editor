@@ -34,6 +34,7 @@
       "maxZ": 2000.0
      },
      "image": "maps/R1A1_Valley.webp",
+     "vectors": "maps/R1A1_Valley.vec.json",
      "pois": [
       {
        "name": "R1A1_Cabin1",
@@ -861,6 +862,7 @@
       "maxZ": 2000.0
      },
      "image": "maps/R1A2_Wetlands.webp",
+     "vectors": "maps/R1A2_Wetlands.vec.json",
      "pois": [
       {
        "name": "R1A2_Cabin1",
@@ -1943,6 +1945,7 @@
       "maxZ": 2000.0
      },
      "image": "maps/R1A3_Ridge.webp",
+     "vectors": "maps/R1A3_Ridge.vec.json",
      "pois": [
       {
        "name": "R1A3_Cabin1",
@@ -2991,6 +2994,7 @@
       "maxZ": 2000.0
      },
      "image": "maps/R2A1_Desert.webp",
+     "vectors": "maps/R2A1_Desert.vec.json",
      "pois": [
       {
        "name": "R2A1_Cabin1",
@@ -4410,6 +4414,7 @@
       "maxZ": 2000.0
      },
      "image": "maps/R2A2_Canyon.webp",
+     "vectors": "maps/R2A2_Canyon.vec.json",
      "pois": [
       {
        "name": "R2A2_Cabin1",

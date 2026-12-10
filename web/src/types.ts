@@ -60,6 +60,8 @@ export interface Area {
   itemId: number;
   bounds: Bounds;
   image: string;
+  /** contour lines and tracks, see tools/vectors.py */
+  vectors?: string;
   pois: Poi[];
   mechanic: Mechanic | null;
 }
@@ -89,3 +91,12 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   EntryPortal: 'Entry portal',
   ExitPortal: 'Exit portal',
 };
+
+/** Vector layers of one map: delta-encoded polylines in map-image pixels × `scale`. */
+export interface VectorData {
+  size: number;
+  scale: number;
+  contours: number[][];
+  majorContours: number[][];
+  tracks: number[][];
+}

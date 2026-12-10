@@ -1,5 +1,31 @@
 import { describe, groupOf, iconOf, unlockables } from './rewards';
-import type { Area, Category, Progress, Reward } from './types';
+import type { Area, Category, Progress, Reward, VectorData } from './types';
+
+interface VectorPaths {
+  size: number;
+  minor: Path2D;
+  major: Path2D;
+  tracks: Path2D;
+}
+
+function toPath(lines: number[][], scale: number): Path2D {
+  const p = new Path2D();
+  for (const l of lines) {
+    let x = 0;
+    let y = 0;
+    for (let i = 0; i < l.length; i += 2) {
+      x += l[i];
+      y += l[i + 1];
+      if (i === 0) p.moveTo(x / scale, y / scale);
+      else p.lineTo(x / scale, y / scale);
+    }
+  }
+  return p;
+}
+
+export function buildVectorPaths(v: VectorData): VectorPaths {
+  return { size: v.size, minor: toPath(v.contours, v.scale), major: toPath(v.majorContours, v.scale), tracks: toPath(v.tracks, v.scale) };
+}
 
 export interface Marker {
   itemId: number;
@@ -75,6 +101,7 @@ export class MapView {
   private area: Area | null = null;
   private image: HTMLImageElement | null = null;
   private fog: HTMLCanvasElement | null = null;
+  private vectors: VectorPaths | null = null;
   private markers: Marker[] = [];
   private zoom = 1;
   private panX = 0;
@@ -87,6 +114,11 @@ export class MapView {
     this.ctx = canvas.getContext('2d')!;
     new ResizeObserver(() => this.resize()).observe(canvas.parentElement!);
     this.bindInput();
+  }
+
+  setVectors(v: VectorPaths | null) {
+    this.vectors = v;
+    this.draw();
   }
 
   setArea(area: Area, image: HTMLImageElement) {
@@ -169,6 +201,7 @@ export class MapView {
 
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(this.image, r.x, r.y, r.size, r.size);
+    this.drawVectors(r);
     if (this.fog) ctx.drawImage(this.fog, r.x, r.y, r.size, r.size);
 
     // grid: 8 × 8 cells, crosses at the intersections, like the in-game map
@@ -193,6 +226,33 @@ export class MapView {
 
     this.drawMarkers(r.size);
     this.drawFrame(r, step);
+  }
+
+  /** Contours and tracks as real paths, so they stay crisp at any zoom. */
+  private drawVectors(r: { x: number; y: number; size: number }) {
+    const v = this.vectors;
+    if (!v) return;
+    const { ctx, dpr } = this;
+    const k = r.size / v.size; // screen px per map px
+    ctx.save();
+    ctx.translate(r.x, r.y);
+    ctx.scale(k, k);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    // minor contours fade out when zoomed far out, so they don't turn into a grey wash
+    const minorAlpha = Math.min(0.26, 0.1 + 0.08 * this.zoom);
+    ctx.strokeStyle = `rgba(105, 96, 78, ${minorAlpha})`;
+    ctx.lineWidth = (0.7 * dpr) / k;
+    ctx.stroke(v.minor);
+    ctx.strokeStyle = 'rgba(105, 96, 78, 0.45)';
+    ctx.lineWidth = (1.1 * dpr) / k;
+    ctx.stroke(v.major);
+    ctx.strokeStyle = '#262626';
+    ctx.lineWidth = (2 * dpr) / k;
+    ctx.lineCap = 'butt';
+    ctx.setLineDash([(5 * dpr) / k, (3.5 * dpr) / k]);
+    ctx.stroke(v.tracks);
+    ctx.restore();
   }
 
   private drawFrame(r: { x: number; y: number; size: number; frame: number }, step: number) {

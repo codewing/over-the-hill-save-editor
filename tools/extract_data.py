@@ -17,6 +17,7 @@ import zlib
 sys.path.insert(0, os.path.dirname(__file__))
 from sf import SF  # noqa: E402
 from unitybundle import Bundle  # noqa: E402
+import vectors  # noqa: E402
 
 IMG = 2048  # map image size in pixels
 REGIONS = {'R1': 'Canada', 'R2': 'Algeria'}
@@ -215,7 +216,7 @@ def render(terrains, bounds, region):
     lx, ly, lz = -0.55, 0.7, -0.45
     ll = (lx * lx + ly * ly + lz * lz) ** 0.5
     dot = (nx * lx + ny * ly + nz * lz) / norm / ll
-    shade = np.clip(1 + 0.5 * (dot - ly / ll), 0.7, 1.04)
+    shade = np.clip(1 + 0.42 * (dot - ly / ll), 0.78, 1.04)
     slope = 1 - ny / norm
 
     if region == 'R2':
@@ -235,27 +236,10 @@ def render(terrains, bounds, region):
     img = img * (1 - v) + green * v
     img *= shade[..., None]
 
-    # contours every 10 m, stronger every 50 m
-    def lines(step):
-        q = np.floor(H / step)
-        m = np.zeros_like(H, bool)
-        m[:, :-1] |= q[:, :-1] != q[:, 1:]
-        m[:-1, :] |= q[:-1, :] != q[1:, :]
-        return m
-    c10 = lines(10)
-    c50 = lines(50)
-    img[c10] *= 0.93
-    img[c50] *= 0.86
-
+    # contour lines and tracks are exported as vectors (see vectors.py), not baked in
     wm = np.clip((water - 0.35) / 0.3, 0, 1)[..., None]
     img = img * (1 - wm) + waterc * wm
-
-    # dashed tracks
-    yy, xx = np.mgrid[0:W, 0:W]
-    dash = ((xx // 5 + yy // 5) % 2 == 0)
-    rm = (road > 0.55) & (wm[..., 0] < 0.5) & dash
-    img[rm] = img[rm] * 0.25 + np.array([40, 40, 40], np.float32) * 0.75
-    return np.clip(img, 0, 255).astype(np.uint8)
+    return np.clip(img, 0, 255).astype(np.uint8), H, road, wm[..., 0]
 
 
 # ---------------------------------------------------------------- main
@@ -390,7 +374,13 @@ def main(game, out):
             img = 'maps/%s.%s' % (area['name'], 'webp' if HAVE_PIL else 'png')
             print('  area', area['name'], 'pois', len(plist), flush=True)
             if WITH_IMAGES:
-                pixels = render(terrains, (minx, maxx, minz, maxz), rid)
+                pixels, H, road, wmask = render(terrains, (minx, maxx, minz, maxz), rid)
+                if os.environ.get('OTU_DUMP'):
+                    import numpy as np
+                    np.savez_compressed(os.path.join(os.environ['OTU_DUMP'], area['name'] + '.npz'), H=H, road=road, water=wmask)
+                vec = vectors.extract(H, road, wmask)
+                with open(os.path.join(out, 'maps', area['name'] + '.vec.json'), 'w') as vf:
+                    json.dump(vec, vf, separators=(',', ':'))
                 if HAVE_PIL:
                     from PIL import Image
                     Image.fromarray(pixels, 'RGB').save(os.path.join(out, img), 'WEBP', quality=88, method=6)
@@ -399,7 +389,7 @@ def main(game, out):
             region['areas'].append({
                 'id': prefix, 'asset': area['name'], 'name': area['title'] or area['name'][5:], 'itemId': area['itemId'],
                 'bounds': {'minX': minx, 'maxX': maxx, 'minZ': minz, 'maxZ': maxz},
-                'image': img, 'pois': plist, 'mechanic': mechanic,
+                'image': img, 'vectors': 'maps/%s.vec.json' % area['name'], 'pois': plist, 'mechanic': mechanic,
             })
             del terrains
         region['areas'].sort(key=lambda a: a['id'])
