@@ -560,7 +560,9 @@ export class MapView {
       },
       { passive: false },
     );
-    c.addEventListener('dblclick', () => {
+    c.addEventListener('dblclick', (e) => {
+      // double-clicking an icon just toggles it twice; only reset the view on empty map
+      if (this.hit(e)) return;
       this.zoom = 1;
       this.panX = 0;
       this.panY = 0;
