@@ -2,7 +2,7 @@ import './style.css';
 import init, { applyPlan, blankFog, decodeFog, encodeFog, fogToRgba, stampFog, summarizeSave, Zip } from './pkg/otu_core.js';
 import { iconElement, GROUP_ICONS } from './icons';
 import { buildVectorPaths, MapView, type Marker } from './mapview';
-import { GROUPS } from './rewards';
+import { GROUPS, lighten } from './rewards';
 import { loadTexture } from './texture';
 import { canWriteFolders, download, fromFileList, pickFolder, writeToFolder, type LoadedSave } from './saveio';
 import { CATEGORY_LABELS, type Area, type Category, type MapsData, type Plan, type Progress, type SaveSummary, type VectorData } from './types';
@@ -553,6 +553,7 @@ async function main() {
     const sw = document.createElement('i');
     sw.className = 'tile';
     sw.style.borderColor = g.color;
+    sw.style.background = lighten(g.color);
     sw.append(iconElement(GROUP_ICONS[g.id] ?? GROUP_ICONS.other, 14));
     row.append(sw, document.createTextNode(` ${g.label}`));
     legend.append(row);

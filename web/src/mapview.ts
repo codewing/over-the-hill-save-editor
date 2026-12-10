@@ -1,5 +1,5 @@
 import { drawIcon, iconElement, iconFor } from './icons';
-import { describe, groupOf, unlockables } from './rewards';
+import { describe, groupOf, lighten, unlockables } from './rewards';
 import type { Area, Category, Progress, Reward, VectorData } from './types';
 
 interface VectorPaths {
@@ -386,8 +386,9 @@ export class MapView {
       rewards.forEach((rw, i) => {
         const x = sx + rad + 3 * dpr + i * (tile + 3 * dpr);
         const y = sy - tile / 2;
-        ctx.fillStyle = '#f6d44c';
-        ctx.strokeStyle = groupOf(rw).color;
+        const color = groupOf(rw).color;
+        ctx.fillStyle = lighten(color);
+        ctx.strokeStyle = color;
         ctx.lineWidth = 3 * dpr;
         ctx.beginPath();
         ctx.roundRect(x, y, tile, tile, 3 * dpr);
@@ -480,6 +481,7 @@ export class MapView {
           mark = document.createElement('span');
           mark.className = 'tt-tile';
           mark.style.borderColor = color;
+          mark.style.background = lighten(color);
           mark.append(iconElement(iconFor(r), 15));
         } else {
           mark = document.createElement('i');

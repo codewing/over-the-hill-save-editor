@@ -316,7 +316,6 @@ button.primary {
   justify-content: center;
   width: 22px;
   height: 22px;
-  background: #f6d44c;
   border: 3px solid;
   border-radius: 4px;
   font-style: normal;
@@ -367,7 +366,6 @@ button.danger {
   width: 24px;
   height: 24px;
   flex: none;
-  background: #f6d44c;
   border: 2px solid;
   border-radius: 4px;
 }

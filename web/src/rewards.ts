@@ -18,6 +18,13 @@ export const GROUPS: Record<string, RewardGroup> = {
   other: { id: 'other', label: 'Other', color: '#6c757d' },
 };
 
+/** A light tint of a #rrggbb colour (mixed with white), for tile backgrounds. */
+export function lighten(hex: string, amount = 0.78): string {
+  const n = parseInt(hex.slice(1), 16);
+  const mix = (c: number) => Math.round(c + (255 - c) * amount);
+  return `rgb(${mix(n >> 16)}, ${mix((n >> 8) & 255)}, ${mix(n & 255)})`;
+}
+
 export function groupOf(r: Reward): RewardGroup {
   if (r.kind === 'vehicle') return GROUPS.vehicle;
   if (r.kind === 'area') return GROUPS.area;
