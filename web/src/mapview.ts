@@ -97,6 +97,8 @@ export class MapView {
     }
     this.area = area;
     this.image = image;
+    this.hover = null;
+    this.tooltip.hidden = true;
     this.draw();
   }
 
